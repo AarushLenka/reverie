@@ -1,0 +1,41 @@
+# Design direction
+
+## The feeling
+
+Make the site feel like a doodled notebook passed between friends: warm, personal, slightly wonky, and made by hand. The reference in `aethetic.txt` points to hand-drawn SVG characters, imperfect ink lines, small floating doodles, and friendly interactions. `book.md` supplies the physical-book metaphor: covers, paper pages, a visible spine, page numbers, and deliberate page turns.
+
+The result should feel like one treasured book, not a generic form inside a dashboard. Keep decoration attached to the story of the book. Let the questionnaire remain readable and calm.
+
+## Visual language
+
+- Use a warm paper ground, dark ink for text and outlines, and a small set of lively accent colors. Keep strong color for cover details, doodles, selected answers, and feedback.
+- Use an expressive display face for book titles and headings, paired with a highly readable sans serif for questions, answers, labels, and controls.
+- Draw or compose simple original doodles: stars, hearts, sparkles, flowers, arrows, tiny characters, and hand-ruled dividers. Slight changes in angle and line weight should feel intentional.
+- Use paper grain, ruled lines, tape, stamps, and margin marks sparingly. They should support the notebook feeling without making text hard to read.
+- Give the cover a distinct composition and clear invitation to open. Interior pages should have generous margins, short prompts, page numbers, and visible progress through the book.
+- Keep controls recognizable as controls. Use readable labels and clear focus, hover, pressed, disabled, error, and success states.
+
+## Book-like form experience
+
+- Present the questionnaire as a sequence of book pages, with one small group of related questions per page.
+- Give each page a short heading, a clear prompt, and enough room to answer. Use text areas for stories and memories; use suitable constrained controls for short answers.
+- Provide Back and Continue controls on every interior step, plus a visible progress cue. Preserve answers when navigating between pages.
+- Include a review page before submission. Make the final action explicit and show a friendly confirmation after a successful save.
+- Make the interaction work by click, keyboard, touch, and assistive technology. Page-turn animation is decorative feedback, not a navigation requirement.
+- Respect reduced-motion preferences. On narrow screens, use a single readable page with a subtle transition rather than shrinking a two-page spread until the text is cramped.
+
+## Motion and interaction
+
+Use short, purposeful movement: a cover opening, a leaf turning, a stamp landing, or a doodle reacting. Keep the main reading and writing still. Avoid constant motion, pointer-chasing details, and animation that delays typing or navigation. Stop decorative animation when the page is hidden and remove it when reduced motion is requested.
+
+## Accessibility and responsive behavior
+
+- Maintain readable contrast on paper and colored accents. Do not communicate validation or completion by color alone.
+- Keep visible keyboard focus and a logical tab order. Announce page changes, validation errors, and submission status to screen readers.
+- Label every field, associate help and error text with its field, and preserve typed answers through navigation and refresh where appropriate.
+- On phones, keep text and input controls at comfortable sizes, avoid horizontal scrolling, and provide generous touch targets.
+- Ensure the form remains usable if animation, custom fonts, or decorative images fail to load.
+
+## Reference boundaries
+
+Use the visual cues and interaction requirements from `aethetic.txt` and `book.md`; do not copy the unrelated footer's game brand, sample character dialogue, sample passport copy, or remote demo photography. Use original book copy and local assets. Keep any page-flip implementation replaceable so the form data and navigation do not depend on a particular animation library.
