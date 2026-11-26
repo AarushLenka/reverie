@@ -1,5 +1,7 @@
 # Design direction
 
+The product name is **Reverie**. Treat it as the name of this personal, doodle-filled book and use it consistently in the cover and site copy.
+
 ## The feeling
 
 Make the site feel like a doodled notebook passed between friends: warm, personal, slightly wonky, and made by hand. The reference in `aethetic.txt` points to hand-drawn SVG characters, imperfect ink lines, small floating doodles, and friendly interactions. `book.md` supplies the physical-book metaphor: covers, paper pages, a visible spine, page numbers, and deliberate page turns.

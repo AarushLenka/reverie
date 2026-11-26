@@ -1,5 +1,7 @@
 # Project instructions
 
+The project is called **Reverie**. Use this name consistently in product copy, documentation, and the interface unless the owner changes it.
+
 ## Before changing the project
 
 - Read `design.md` for the visual and interaction direction.
