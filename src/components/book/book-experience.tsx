@@ -1,7 +1,4 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { BookShell } from "@/components/book/book-shell";
 
 function DoodleMark({ className = "" }: { className?: string }) {
   return (
@@ -24,21 +21,24 @@ function FlowerDoodle() {
   );
 }
 
+function SamplePage({ title, copy, accent }: { title: string; copy: string; accent: string }) {
+  return (
+    <div className="sample-page-content">
+      <p className="book-right-leaf__eyebrow">{accent}</p>
+      <h2 className="book-right-leaf__heading">{title}</h2>
+      <p className="book-right-leaf__copy">{copy}</p>
+      <div className="book-right-leaf__ruled-lines" aria-hidden="true">
+        <span /><span /><span /><span />
+      </div>
+      <p className="book-right-leaf__note">
+        <FlowerDoodle />
+        <span>A little space for a story of your own.</span>
+      </p>
+    </div>
+  );
+}
+
 export function BookExperience() {
-  const [isOpen, setIsOpen] = useState(false);
-  const openButtonRef = useRef<HTMLButtonElement>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const hasOpened = useRef(false);
-
-  useEffect(() => {
-    if (isOpen) {
-      closeButtonRef.current?.focus({ preventScroll: true });
-      hasOpened.current = true;
-    } else if (hasOpened.current) {
-      openButtonRef.current?.focus({ preventScroll: true });
-    }
-  }, [isOpen]);
-
   return (
     <main className="site-shell">
       <header className="site-header">
@@ -51,71 +51,30 @@ export function BookExperience() {
 
       <section className="home-content" id="home" aria-labelledby="home-title">
         <div className="intro-copy">
-          <p className="eyebrow"><span aria-hidden="true">✳</span> A book to keep close</p>
+          <p className="eyebrow">A book to keep close</p>
           <h1 id="home-title">Stories from<br className="desktop-break" /> your favourite people.</h1>
           <p className="intro-description">A personal slam book, passed between you and your friends.</p>
         </div>
 
-        <div className={`book-spread${isOpen ? " is-open" : ""}`}>
-          <section className="cover-panel" aria-label="Reverie book cover">
-            <span className="cover-panel__edition">A book made of us</span>
-            <div className="cover-panel__art">
-              <span className="cover-panel__star cover-panel__star--one" aria-hidden="true">✳</span>
-              <span className="cover-panel__star cover-panel__star--two" aria-hidden="true">✴</span>
-              <DoodleMark className="cover-panel__doodle" />
-              <span className="cover-panel__orbit" aria-hidden="true" />
-            </div>
-            <div className="cover-panel__title-wrap">
-              <h2 className="cover-panel__title">Reverie</h2>
-              <p className="cover-panel__subtitle">Little things worth remembering</p>
-            </div>
-            <div className="cover-panel__footer">
-              <span>PERSONAL BOOK</span>
-              {!isOpen && (
-                <Button ref={openButtonRef} className="cover-panel__open" onClick={() => setIsOpen(true)} aria-expanded={false} aria-controls="sample-page">
-                  Open the book <span aria-hidden="true">→</span>
-                </Button>
-              )}
-              {isOpen && <span className="cover-panel__inside-note">Made with care, kept with love</span>}
-            </div>
-            <span className="cover-panel__spine" aria-hidden="true" />
-          </section>
+        <BookShell coverArt={<DoodleMark className="cover-panel__doodle" />}>
+          <SamplePage
+            title="A page for a friend."
+            accent="A little room for you"
+            copy="Your words will make this book yours. For now, this page is just a peek inside."
+          />
+          <SamplePage
+            title="Take your time."
+            accent="No rush here"
+            copy="The pages turn when you are ready. You can always go back and change a thought."
+          />
+          <SamplePage
+            title="Made to remember."
+            accent="Kept close"
+            copy="A place for the small stories, old jokes, and days you still talk about."
+          />
+        </BookShell>
 
-          <section className="sample-page" id="sample-page" aria-label="Sample interior page" hidden={!isOpen}>
-            <div className="sample-page__topline">
-              <span>INSIDE THE BOOK</span>
-              <span>PAGE 01</span>
-            </div>
-            <div className="sample-page__heading">
-              <div>
-                <p className="sample-page__eyebrow">A little room for you</p>
-                <h2>A page for a friend.</h2>
-              </div>
-              <FlowerDoodle />
-            </div>
-            <p className="sample-page__copy">Your words will make this book yours. For now, this page is just a peek inside.</p>
-            <div className="writing-lines" aria-hidden="true">
-              <span /><span /><span /><span />
-            </div>
-            <div className="sample-page__note">
-              <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                <path d="M16 26S4 19 4 11a6 6 0 0 1 11-3 6 6 0 0 1 12 3c0 8-11 15-11 15Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span>Some things are better kept between friends.</span>
-            </div>
-            <div className="sample-page__bottomline">
-              <span>REVERIE · PERSONAL BOOK</span>
-              <Button ref={closeButtonRef} variant="outline" onClick={() => setIsOpen(false)} aria-expanded={true} aria-controls="sample-page">
-                Back to the cover <span aria-hidden="true">←</span>
-              </Button>
-            </div>
-            <span className="sample-page__page-number" aria-hidden="true">01</span>
-          </section>
-        </div>
-
-        <p className="page-hint" aria-live="polite">
-          {isOpen ? "A sample page from inside Reverie." : "Open the cover to see a sample page."}
-        </p>
+        <p className="page-hint">Open the cover and turn through a few sample pages.</p>
       </section>
 
       <footer className="site-footer">

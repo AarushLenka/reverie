@@ -26,7 +26,7 @@ This plan turns the aesthetic and interaction references into reviewable stages.
 
 ## Phase 2: book navigation and visual system
 
-**Status: queued**
+**Status: complete**
 
 - Build the cover, page surface, spine, page number, progress marker, and restrained page-turn transitions.
 - Add next/back buttons and keyboard navigation. Keep a non-animated path and honor reduced motion.
