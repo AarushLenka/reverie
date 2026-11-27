@@ -45,17 +45,17 @@ This plan records the shipped code and the external setup needed to activate it.
 - Add owner listing/search/detail, private media, JSON export, pause/open controls, and delete.
 - Keep all cloud operations closed when configuration is absent or owner identity is not bound.
 
-**External verification still needed:** apply migrations to the owner's Supabase project and confirm the runtime role, owner UUID, and Vercel environment before live submissions can be exercised.
+**Cloud status (2026-11-27):** the Supabase project is provisioned. The restricted runtime role, initial schema/data migration, and Prisma migration record are applied. The `reverie` schema is private from anon/authenticated roles, the runtime role cannot create objects, and submissions remain paused. Owner UUID, production runtime variables, and the end-to-end flow are still pending.
 
 ## Phase 5: launch preparation
 
-**Status: complete (code and runbook); cloud activation pending owner credentials**
+**Status: complete (code and runbook); database provisioned; Vercel activation pending owner setup**
 
 - Add `.env.example`, Supabase setup SQL, migration instructions, Vercel cron cleanup, and a deployment runbook.
 - Document the data collected, where it is stored, owner backup, pause behavior, and deletion behavior.
 - Keep production fail-closed; no demo storage or credentials are configured in this repository.
 
-**Activation steps:** create the Supabase owner account and restricted database role, apply migrations, bind the owner UUID, configure Vercel runtime variables and the production origin, then deploy and exercise one real submission and owner export/delete flow. These steps require the owner's cloud accounts and credentials and are not performed from this repository.
+**Activation steps:** create or confirm the Supabase owner Auth account, bind its UUID to the singleton settings row, configure Vercel runtime variables and the production origin, then deploy and exercise one real submission and owner export/delete flow. The restricted runtime role and initial migration are already configured in Supabase.
 
 ## Scope guardrails
 
