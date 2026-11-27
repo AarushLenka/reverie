@@ -44,8 +44,9 @@ This plan records the shipped code and the external setup needed to activate it.
 - Store one normalized private photo per entry in PostgreSQL and cascade it on deletion.
 - Add owner listing/search/detail, private media, JSON export, pause/open controls, and delete.
 - Keep all cloud operations closed when configuration is absent or owner identity is not bound.
+- Enable RLS on app tables with policies scoped to the restricted `reverie_app` role.
 
-**Cloud status (2026-11-27):** the Supabase project is provisioned. The restricted runtime role, initial schema/data migration, and Prisma migration record are applied. The `reverie` schema is private from anon/authenticated roles, the runtime role cannot create objects, and submissions remain paused. Owner UUID, production runtime variables, and the end-to-end flow are still pending.
+**Cloud status (2026-11-27):** the Supabase project is provisioned. The restricted runtime role, initial schema/data migration, RLS policies, and Prisma migration records are applied. The `reverie` schema is private from anon/authenticated roles, the runtime role cannot create objects, and submissions remain paused. Owner UUID, production runtime variables, and the end-to-end flow are still pending.
 
 ## Phase 5: launch preparation
 
@@ -55,7 +56,7 @@ This plan records the shipped code and the external setup needed to activate it.
 - Document the data collected, where it is stored, owner backup, pause behavior, and deletion behavior.
 - Keep production fail-closed; no demo storage or credentials are configured in this repository.
 
-**Activation steps:** create or confirm the Supabase owner Auth account, bind its UUID to the singleton settings row, configure Vercel runtime variables and the production origin, then deploy and exercise one real submission and owner export/delete flow. The restricted runtime role and initial migration are already configured in Supabase.
+**Activation steps:** create or confirm the Supabase owner Auth account, bind its UUID to the singleton settings row, confirm public sign-ups are disabled, configure Vercel runtime variables and the production origin, then deploy and exercise one real submission and owner export/delete flow. The restricted runtime role, initial migration, and app-role RLS policies are already configured in Supabase.
 
 ## Scope guardrails
 

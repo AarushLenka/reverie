@@ -23,7 +23,7 @@ flowchart LR
 - `/owner` requires a valid Supabase Auth identity. Every owner data route repeats the identity check; login and logout are the only public session routes. A hidden link is never treated as authorization.
 - `getOwner()` compares the authenticated user with both `OWNER_USER_ID` and `reverie.settings.owner_id`.
 - `robots.txt` excludes `/owner` and `/api`. Owner responses use private, no-store cache headers.
-- The Supabase `reverie` schema is not exposed through the Supabase Data API. The app uses a dedicated PostgreSQL login with access only to its tables. No service-role key is used.
+- The Supabase `reverie` schema is not exposed through the Supabase Data API. Its tables have RLS policies for the dedicated `reverie_app` PostgreSQL login only; anon and authenticated roles have no schema or table access. The app uses that login only on the server. No service-role key is used.
 
 ## Data model
 
