@@ -37,13 +37,15 @@ This plan records the shipped code and the external setup needed to activate it.
 
 ## Phase 4: persistence and owner access
 
-**Status: queued**
+**Status: complete (implementation)**
 
 - Add Prisma 7 schema/migration for Supabase PostgreSQL and a restricted runtime database role.
 - Add Supabase Auth allowlisting, server-only data access, request bounds, rate limiting, idempotent submission, and pause control.
 - Store one normalized private photo per entry in PostgreSQL and cascade it on deletion.
 - Add owner listing/search/detail, private media, JSON export, pause/open controls, and delete.
 - Keep all cloud operations closed when configuration is absent or owner identity is not bound.
+
+**External verification still needed:** apply migrations to the owner's Supabase project and confirm the runtime role, owner UUID, and Vercel environment before live submissions can be exercised.
 
 ## Phase 5: launch preparation
 

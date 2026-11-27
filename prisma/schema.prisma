@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["reverie"]
+}
+
+model Settings {
+  id               Int      @id @default(1) @map("singleton")
+  ownerId          String?  @unique @map("owner_id") @db.Uuid
+  submissionsOpen  Boolean  @default(false) @map("submissions_open")
+  welcomeText      String   @map("welcome_text") @db.VarChar(280)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("settings")
+  @@schema("reverie")
+}
+
+model Entry {
+  id                   String      @id @default(uuid()) @db.Uuid
+  requestId            String      @unique @map("request_id") @db.Uuid
+  attemptTokenHash     String      @map("attempt_token_hash") @db.Char(64)
+  ownerId              String      @map("owner_id") @db.Uuid
+  questionnaireVersion Int         @map("questionnaire_version")
+  name                 String      @db.VarChar(100)
+  answers              Json        @db.JsonB
+  createdAt            DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  photo                EntryPhoto?
+
+  @@index([ownerId, createdAt(sort: Desc)])
+  @@map("entries")
+  @@schema("reverie")
+}
+
+model EntryPhoto {
+  id        String   @id @default(uuid()) @db.Uuid
+  entryId   String   @unique @map("entry_id") @db.Uuid
+  mime      String   @db.VarChar(40)
+  size      Int
+  bytes     Bytes    @db.ByteA
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  entry     Entry    @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@map("entry_photos")
+  @@schema("reverie")
+}
+
+model SubmissionAttempt {
+  requestId       String   @id @map("request_id") @db.Uuid
+  tokenHash       String   @map("token_hash") @db.Char(64)
+  ipHash          String?  @map("ip_hash") @db.Char(64)
+  expectedPhotoId String?  @map("expected_photo_id") @db.Uuid
+  expectedSize    Int?     @map("expected_size")
+  expectedMime    String?  @map("expected_mime") @db.VarChar(40)
+  photoBytes      Bytes?   @map("photo_bytes") @db.ByteA
+  photoMime       String?  @map("photo_mime") @db.VarChar(40)
+  photoSize       Int?     @map("photo_size")
+  consumedAt      DateTime? @map("consumed_at") @db.Timestamptz(6)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt       DateTime @map("expires_at") @db.Timestamptz(6)
+
+  @@index([ipHash, createdAt])
+  @@index([expiresAt])
+  @@map("submission_attempts")
+  @@schema("reverie")
+}
