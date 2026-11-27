@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { GuestEntry } from "@/components/forms/guest-entry";
 
 export const metadata: Metadata = {
-  title: "Leave a page · Reverie",
-  description: "Add a private page to Reverie’s personal book.",
+  title: "Sign the slam book · Reverie",
+  description: "Open Reverie and leave a private page for the owner.",
   robots: { index: false, follow: false },
 };
 

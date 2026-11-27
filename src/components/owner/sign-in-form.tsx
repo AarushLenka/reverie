@@ -32,7 +32,9 @@ export function SignInForm() {
 
   return (
     <form className="owner-signin-form" onSubmit={submit}>
-      <label className="guest-prompt__label" htmlFor="owner-email">Email</label>
+      <label className="guest-prompt__label" htmlFor="owner-email">
+        Email
+      </label>
       <input
         className="guest-field"
         id="owner-email"
@@ -44,7 +46,9 @@ export function SignInForm() {
         value={email}
         onChange={(event) => setEmail(event.currentTarget.value)}
       />
-      <label className="guest-prompt__label" htmlFor="owner-password">Password</label>
+      <label className="guest-prompt__label" htmlFor="owner-password">
+        Password
+      </label>
       <input
         className="guest-field"
         id="owner-password"
@@ -56,7 +60,11 @@ export function SignInForm() {
         value={password}
         onChange={(event) => setPassword(event.currentTarget.value)}
       />
-      {error ? <p className="field-error" role="alert">{error}</p> : null}
+      {error ? (
+        <p className="field-error" role="alert">
+          {error}
+        </p>
+      ) : null}
       <Button className="owner-signin-submit" disabled={pending} type="submit">
         {pending ? "Opening…" : "Open my book"}
       </Button>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SignInForm } from "@/components/owner/sign-in-form";
+import { MascotMedallion } from "@/components/doodle/doodle-marks";
 import { getOwner } from "@/lib/auth";
 
 export const metadata: Metadata = {
@@ -13,20 +14,38 @@ export default async function OwnerSignInPage() {
   if (await getOwner()) redirect("/owner");
 
   return (
-    <main className="site-shell owner-shell owner-signin-shell">
-      <header className="site-header">
-        <Link className="wordmark" href="/" aria-label="Reverie home"><span className="wordmark__spark" aria-hidden="true">✳</span><span>Reverie</span></Link>
-        <p className="header-note">Kept just for you</p>
+    <div className="rev-page owner-shell owner-signin-shell">
+      <header className="rev-nav">
+        <div className="rev-nav__inner">
+          <Link className="rev-brand" href="/" aria-label="Reverie home">
+            <span className="rev-brand__medallion">
+              <MascotMedallion size={28} />
+            </span>
+            <span className="rev-brand__name">Reverie</span>
+          </Link>
+          <Link className="dcf-btn is-outline rev-nav__back" href="/">
+            ← Back to home
+          </Link>
+        </div>
       </header>
-      <section className="owner-signin-content" aria-labelledby="owner-signin-title">
+
+      <main className="owner-signin-content" aria-labelledby="owner-signin-title">
         <div className="owner-signin-card">
-          <p className="eyebrow">A little key for the keeper</p>
+          <span className="rev-kicker">A key for the keeper</span>
           <h1 id="owner-signin-title">Come back to your book.</h1>
-          <p className="owner-signin-copy">Sign in to read the pages your friends have left.</p>
+          <p className="owner-signin-copy">Sign in to read, search, export, or manage the pages your friends have left.</p>
           <SignInForm />
         </div>
-      </section>
-      <footer className="site-footer"><Link href="/" className="site-footer__home">Back to Reverie</Link><span>Only the owner can read entries.</span><span className="site-footer__doodle" aria-hidden="true">♡</span></footer>
-    </main>
+      </main>
+
+      <footer className="rev-footer">
+        <div className="rev-footer__inner">
+          <Link href="/" className="dcf-link">
+            <span>Back to Reverie</span>
+          </Link>
+          <span className="owner-footer-note">Only the owner can read entries.</span>
+        </div>
+      </footer>
+    </div>
   );
 }

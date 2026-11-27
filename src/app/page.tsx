@@ -1,5 +1,5 @@
-import { BookExperience } from "@/components/book/book-experience";
+import { LandingExperience } from "@/components/home/landing-experience";
 
 export default function Home() {
-  return <BookExperience />;
+  return <LandingExperience />;
 }

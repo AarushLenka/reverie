@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { MascotMedallion } from "@/components/doodle/doodle-marks";
 
 type EntrySummary = {
   id: string;
@@ -63,7 +64,7 @@ export function OwnerDashboard({ email }: { email: string | null }) {
       setEntries(result.entries);
       setTotalEntries(result.totalEntries);
       setTotalPhotos(result.totalPhotos);
-      setSelectedId((current) => result.entries.some((entry) => entry.id === current) ? current : "");
+      setSelectedId((current) => (result.entries.some((entry) => entry.id === current) ? current : ""));
       setError("");
     } catch (caught) {
       if (requestNumber !== listRequest.current) return;
@@ -75,16 +76,23 @@ export function OwnerDashboard({ email }: { email: string | null }) {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/owner/settings", { cache: "no-store" }).then(payload<Settings>).then((value) => {
-      if (active) setSettings(value);
-    }).catch((caught: unknown) => {
-      if (active) setError(caught instanceof Error ? caught.message : "The book could not be opened.");
-    });
-    return () => { active = false; };
+    fetch("/api/owner/settings", { cache: "no-store" })
+      .then(payload<Settings>)
+      .then((value) => {
+        if (active) setSettings(value);
+      })
+      .catch((caught: unknown) => {
+        if (active) setError(caught instanceof Error ? caught.message : "The book could not be opened.");
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => { void loadEntries(query); }, 220);
+    const timer = window.setTimeout(() => {
+      void loadEntries(query);
+    }, 220);
     return () => window.clearTimeout(timer);
   }, [query, loadEntries]);
 
@@ -96,9 +104,15 @@ export function OwnerDashboard({ email }: { email: string | null }) {
     let active = true;
     fetch(`/api/owner/entries/${selectedId}`, { cache: "no-store" })
       .then(payload<{ entry: EntryDetail }>)
-      .then((result) => { if (active) setSelected(result.entry); })
-      .catch((caught: unknown) => { if (active) setError(caught instanceof Error ? caught.message : "That page could not be opened."); });
-    return () => { active = false; };
+      .then((result) => {
+        if (active) setSelected(result.entry);
+      })
+      .catch((caught: unknown) => {
+        if (active) setError(caught instanceof Error ? caught.message : "That page could not be opened.");
+      });
+    return () => {
+      active = false;
+    };
   }, [selectedId]);
 
   const photoCount = totalPhotos;
@@ -166,61 +180,136 @@ export function OwnerDashboard({ email }: { email: string | null }) {
   }
 
   return (
-    <main className="site-shell owner-shell">
-      <header className="site-header owner-header">
-        <Link className="wordmark" href="/" aria-label="Reverie home"><span className="wordmark__spark" aria-hidden="true">✳</span><span>Reverie</span></Link>
-        <div className="owner-header__actions"><span>{email || "Book keeper"}</span><Button variant="outline" onClick={signOut} disabled={busy}>Sign out</Button></div>
+    <div className="rev-page owner-shell">
+      <header className="rev-nav">
+        <div className="rev-nav__inner">
+          <Link className="rev-brand" href="/" aria-label="Reverie home">
+            <span className="rev-brand__medallion">
+              <MascotMedallion size={28} />
+            </span>
+            <span className="rev-brand__name">Reverie</span>
+          </Link>
+          <div className="owner-header__actions">
+            <span className="owner-email-pill">{email || "Book keeper"}</span>
+            <Button variant="outline" onClick={signOut} disabled={busy}>
+              Sign out
+            </Button>
+          </div>
+        </div>
       </header>
 
-      <section className="owner-content" aria-labelledby="owner-title">
+      <main className="owner-content" aria-labelledby="owner-title">
         <div className="owner-heading-row">
           <div>
-            <p className="eyebrow">Your private shelf</p>
+            <span className="rev-kicker">Your private shelf</span>
             <h1 id="owner-title">The pages they left.</h1>
-            <p className="owner-lede">A quiet place for the stories you share.</p>
+            <p className="owner-lede">A quiet place for the stories and keepsakes your friends wrote for you.</p>
           </div>
           <div className="owner-heading-actions">
-            <Button variant="outline" onClick={copyInviteLink}>Copy invite link</Button>
-            <a className="button button--outline owner-export" href="/api/owner/export">Download a full backup</a>
+            <Button variant="outline" onClick={copyInviteLink}>
+              Copy invite link
+            </Button>
+            <a className="button button--outline owner-export" href="/api/owner/export">
+              Download backup
+            </a>
           </div>
         </div>
 
         <div className="owner-summary" aria-label="Book summary">
-          <div><strong>{totalEntries}</strong><span>{totalEntries === 1 ? "page in your book" : "pages in your book"}</span></div>
-          <div><strong>{photoCount}</strong><span>{photoCount === 1 ? "keepsake photo" : "keepsake photos"}</span></div>
+          <div>
+            <strong>{totalEntries}</strong>
+            <span>{totalEntries === 1 ? "page in your book" : "pages in your book"}</span>
+          </div>
+          <div>
+            <strong>{photoCount}</strong>
+            <span>{photoCount === 1 ? "keepsake photo" : "keepsake photos"}</span>
+          </div>
           <div className="owner-availability">
-            <div><strong>{settings ? (settings.submissions_open ? "Open" : "Paused") : "Loading"}</strong><span>new pages</span></div>
-            <Button variant={settings?.submissions_open ? "outline" : "ink"} onClick={toggleSubmissions} disabled={!settings || busy} aria-pressed={settings?.submissions_open ?? false}>
+            <div>
+              <strong>{settings ? (settings.submissions_open ? "Open" : "Paused") : "Loading"}</strong>
+              <span>new pages</span>
+            </div>
+            <Button
+              variant={settings?.submissions_open ? "outline" : "ink"}
+              onClick={toggleSubmissions}
+              disabled={!settings || busy}
+              aria-pressed={settings?.submissions_open ?? false}
+            >
               {settings ? (settings.submissions_open ? "Pause submissions" : "Open submissions") : "Checking settings"}
             </Button>
           </div>
         </div>
 
         <div className="owner-flash" aria-live="polite">
-          {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
-          {message ? <p className="notice notice--success" role="status">{message}</p> : null}
+          {error ? (
+            <p className="notice notice--error" role="alert">
+              {error}
+            </p>
+          ) : null}
+          {message ? (
+            <p className="notice notice--success" role="status">
+              {message}
+            </p>
+          ) : null}
         </div>
 
         <div className="owner-workspace">
           <section className="entry-list-panel" aria-labelledby="entry-list-title">
             <div className="entry-list-heading">
-              <div><p className="book-right-leaf__eyebrow">Kept close</p><h2 id="entry-list-title">Your book</h2></div>
-              <label className="sr-only" htmlFor="entry-search">Search names and answers</label>
-              <input id="entry-search" className="guest-field owner-search" type="search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder="Search the pages" />
+              <div>
+                <p className="owner-panel-kicker">Kept close</p>
+                <h2 id="entry-list-title">Your book</h2>
+              </div>
+              <label className="sr-only" htmlFor="entry-search">
+                Search names and answers
+              </label>
+              <input
+                id="entry-search"
+                className="guest-field owner-search"
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.currentTarget.value)}
+                placeholder="Search pages"
+              />
             </div>
 
             {loading ? <p className="owner-empty">Opening the book…</p> : null}
             {!loading && entries.length === 0 ? (
-              <div className="owner-empty"><span className="owner-empty__doodle" aria-hidden="true">♡</span><h3>{query ? "No pages found." : "Your first page is waiting."}</h3><p>{query ? "Try another name or phrase." : "Share your private invite link when you’re ready."}</p></div>
+              <div className="owner-empty">
+                <span className="owner-empty__doodle" aria-hidden="true">
+                  ♡
+                </span>
+                <h3>{query ? "No pages found." : "Your first page is waiting."}</h3>
+                <p>{query ? "Try another name or phrase." : "Share your private invite link when you’re ready."}</p>
+              </div>
             ) : null}
             <ul className="entry-list">
               {entries.map((entry) => (
                 <li key={entry.id}>
-                  <button className={`entry-row${selectedId === entry.id ? " is-selected" : ""}`} type="button" onClick={() => { setSelectedId(entry.id); setMessage(""); }} aria-current={selectedId === entry.id ? "true" : undefined}>
-                    <span className="entry-row__mark" aria-hidden="true">{entry.name.trim().slice(0, 1).toUpperCase() || "♡"}</span>
-                    <span className="entry-row__copy"><strong>{entry.name}</strong><span>{dateLabel(entry.createdAt)}</span></span>
-                    {entry.hasPhoto ? <span className="entry-row__photo" aria-label="Has photo">✿</span> : null}
-                    <span className="entry-row__arrow" aria-hidden="true">↗</span>
+                  <button
+                    className={`entry-row${selectedId === entry.id ? " is-selected" : ""}`}
+                    type="button"
+                    onClick={() => {
+                      setSelectedId(entry.id);
+                      setMessage("");
+                    }}
+                    aria-current={selectedId === entry.id ? "true" : undefined}
+                  >
+                    <span className="entry-row__mark" aria-hidden="true">
+                      {entry.name.trim().slice(0, 1).toUpperCase() || "♡"}
+                    </span>
+                    <span className="entry-row__copy">
+                      <strong>{entry.name}</strong>
+                      <span>{dateLabel(entry.createdAt)}</span>
+                    </span>
+                    {entry.hasPhoto ? (
+                      <span className="entry-row__photo" aria-label="Has photo">
+                        ✿
+                      </span>
+                    ) : null}
+                    <span className="entry-row__arrow" aria-hidden="true">
+                      ↗
+                    </span>
                   </button>
                 </li>
               ))}
@@ -229,27 +318,61 @@ export function OwnerDashboard({ email }: { email: string | null }) {
 
           <section className="entry-detail-panel" aria-live="polite" aria-label="Selected page">
             {!selectedId ? (
-              <div className="owner-detail-empty"><span aria-hidden="true">✳</span><p>Choose a page to read it here.</p></div>
+              <div className="owner-detail-empty">
+                <span aria-hidden="true">✳</span>
+                <p>Choose a page to read it here.</p>
+              </div>
             ) : !selected ? (
               <p className="owner-detail-empty">Opening this page…</p>
             ) : (
               <>
                 <div className="entry-detail-heading">
-                  <div><p className="book-right-leaf__eyebrow">A page from {dateLabel(selected.createdAt)} · question set {selected.questionnaireVersion}</p><h2 id="entry-detail-title">{selected.name}</h2></div>
-                  <Button variant="outline" onClick={deleteSelected} disabled={busy}>Delete page</Button>
+                  <div>
+                    <p className="owner-panel-kicker">
+                      A page from {dateLabel(selected.createdAt)} · question set {selected.questionnaireVersion}
+                    </p>
+                    <h2 id="entry-detail-title">{selected.name}</h2>
+                  </div>
+                  <Button variant="outline" onClick={deleteSelected} disabled={busy}>
+                    Delete page
+                  </Button>
                 </div>
                 <dl className="entry-answers">
-                  <div><dt>How did our paths cross?</dt><dd>{answerText(selected.answers, "how_we_met")}</dd></div>
-                  <div><dt>What’s a favourite memory we share?</dt><dd>{answerText(selected.answers, "favourite_memory")}</dd></div>
-                  {typeof selected.answers.unsaid_note === "string" && selected.answers.unsaid_note.trim() ? <div><dt>Anything left unsaid?</dt><dd>{selected.answers.unsaid_note}</dd></div> : null}
+                  <div>
+                    <dt>How did our paths cross?</dt>
+                    <dd>{answerText(selected.answers, "how_we_met")}</dd>
+                  </div>
+                  <div>
+                    <dt>What’s a favourite memory we share?</dt>
+                    <dd>{answerText(selected.answers, "favourite_memory")}</dd>
+                  </div>
+                  {typeof selected.answers.unsaid_note === "string" && selected.answers.unsaid_note.trim() ? (
+                    <div>
+                      <dt>Anything left unsaid?</dt>
+                      <dd>{selected.answers.unsaid_note}</dd>
+                    </div>
+                  ) : null}
                 </dl>
-                {selected.photo ? <figure className="entry-photo"><img src={`/api/owner/media/${selected.id}`} alt={`Photo added by ${selected.name}`} referrerPolicy="no-referrer" /><figcaption>One photo · {Math.ceil(selected.photo.size / 1024)} KB</figcaption></figure> : null}
+                {selected.photo ? (
+                  <figure className="entry-photo">
+                    <img src={`/api/owner/media/${selected.id}`} alt={`Photo added by ${selected.name}`} referrerPolicy="no-referrer" />
+                    <figcaption>One photo · {Math.ceil(selected.photo.size / 1024)} KB</figcaption>
+                  </figure>
+                ) : null}
               </>
             )}
           </section>
         </div>
-      </section>
-      <footer className="site-footer"><Link href="/" className="site-footer__home">Back to Reverie</Link><span>Only you can read these pages.</span><span className="site-footer__doodle" aria-hidden="true">♡</span></footer>
-    </main>
+      </main>
+
+      <footer className="rev-footer">
+        <div className="rev-footer__inner">
+          <Link href="/" className="dcf-link">
+            <span>Back to Reverie</span>
+          </Link>
+          <span className="owner-footer-note">Only you can read these pages.</span>
+        </div>
+      </footer>
+    </div>
   );
 }

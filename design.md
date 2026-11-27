@@ -42,6 +42,9 @@ Use short, purposeful movement: a cover opening, a leaf turning, a stamp landing
 
 Use the visual cues and interaction requirements from `aethetic.txt` and `book.md`; do not copy the unrelated footer's game brand, sample character dialogue, sample passport copy, or remote demo photography. Use original book copy and local assets. Keep any page-flip implementation replaceable so the form data and navigation do not depend on a particular animation library.
 
-## Phase 1 application
+## Phase 1 & UI revamp application
 
-Reading this as a personal slam-book app for one owner and their friends, in a warm doodle-notebook style: **ENERGY 2 / RHYTHM 2 / MOTION 2**. The clay-red cover, paper grain, and page shadows make the book the focal point. A system serif gives the cover and page heading a printed-book voice, while the sans serif keeps labels and controls clear. The small stars, heart, and flower are original scrapbook marks. The cover-to-spread transition is brief and turns off under reduced motion.
+Reading this as a personal slam-book app for one owner and their friends, in a warm doodle-notebook style: **ENERGY 3 / RHYTHM 3 / MOTION 2**.
+
+- **Landing page (`/`)**: Leads with a full interactive Doodle Crew hero (`REVERIE` dry-brush ink wordmark, six cursor-tracking cartoon crew characters with line-boil animation and click speech bubbles, and drifting poppable doodles), followed by a staggered taped-note preview of the prompts and a high-contrast ink privacy band. No book component is rendered on `/`; the book only appears when someone navigates to `/sign` to fill in an entry.
+- **3D slam book (`/sign`)**: Implements the 3D `PageFlipBook` from `book.md` (`2600px` perspective, `6deg` tilt, `28px` Z-lift, pointer drag, click, and keyboard navigation) with the clay-red cloth cover, interactive question spreads, live Polaroid photo preview, review summary with quick edit jumps, and a stamped confirmation receipt. On viewports under `768px`, a single-page notebook view preserves comfortable `16px+` inputs and touch targets.

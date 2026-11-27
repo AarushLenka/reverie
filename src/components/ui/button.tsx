@@ -2,7 +2,7 @@ import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "ink" | "outline";
+  variant?: "ink" | "outline" | "accent";
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(

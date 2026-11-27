@@ -1,0 +1,300 @@
+/* Page-Flip Book. Colours are the --tds-bk-* variables on .tds-bk (override them where you use the book). */
+.tds-bk {
+  --tds-bk-paper: #fffaf0;
+  --tds-bk-paper-left: #f7efdf;
+  --tds-bk-ink: #181715;
+  --tds-bk-soft: rgba(24, 23, 21, 0.72);
+  --tds-bk-accent: #ff5a26;
+  --tds-bk-cover: #b84229;
+  --tds-bk-cover-ink: #fff6e6;
+  /* as wide as its box (up to 1100px), but never taller than the screen */
+  width: min(100%, 1100px, calc((100svh - 150px) * 10 / 7));
+  margin-inline: auto;
+  container-type: inline-size;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tds-bk:focus-visible .tds-bk__stage {
+  outline: 2px solid var(--tds-bk-accent);
+  outline-offset: 10px;
+  border-radius: 8px;
+}
+
+.tds-bk__stage {
+  position: relative;
+  aspect-ratio: 10 / 7;
+  perspective: 2600px;
+  perspective-origin: 50% 35%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.tds-bk__stage.is-drag {
+  cursor: grabbing;
+}
+
+.tds-bk__book {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.tds-bk__shadow {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: -3%;
+  height: 7%;
+  background: radial-gradient(closest-side, rgba(24, 20, 14, 0.36), transparent);
+  filter: blur(8px);
+  transform: translateZ(-2px);
+  pointer-events: none;
+}
+
+/* A leaf is hinged on the spine (the middle of the book) and covers the right half. */
+.tds-bk__leaf {
+  --tds-bk-s: 0;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+}
+
+.tds-bk__face {
+  --u: calc(100cqw / 1000); /* one pixel of a page designed 500 x 700 */
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--tds-bk-paper);
+  color: var(--tds-bk-ink);
+  font: 400 calc(16 * var(--u)) / 1.45 var(--tds-sans, system-ui, sans-serif);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.tds-bk__face--front {
+  border-radius: 0 calc(10 * var(--u)) calc(10 * var(--u)) 0;
+  border: 1.5px solid rgba(24, 23, 21, 0.22);
+  border-left: 0;
+}
+
+.tds-bk__face--back {
+  transform: rotateY(180deg);
+  border-radius: calc(10 * var(--u)) 0 0 calc(10 * var(--u));
+  background: var(--tds-bk-paper-left);
+  border: 1.5px solid rgba(24, 23, 21, 0.22);
+  border-right: 0;
+}
+
+/* Shading: the shadow in the fold, plus light and dark that grow while the leaf is turning (--tds-bk-s is 0 flat, 1 upright). */
+.tds-bk__face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+}
+
+.tds-bk__face--front::after {
+  background:
+    linear-gradient(90deg, rgba(40, 28, 10, 0.28), rgba(40, 28, 10, 0.06) 9%, rgba(40, 28, 10, 0) 22%),
+    linear-gradient(90deg, rgba(0, 0, 0, calc(var(--tds-bk-s) * 0.34)), rgba(255, 255, 255, calc(var(--tds-bk-s) * 0.16)));
+}
+
+.tds-bk__face--back::after {
+  background:
+    linear-gradient(270deg, rgba(40, 28, 10, 0.28), rgba(40, 28, 10, 0.06) 9%, rgba(40, 28, 10, 0) 22%),
+    linear-gradient(270deg, rgba(0, 0, 0, calc(var(--tds-bk-s) * 0.34)), rgba(255, 255, 255, calc(var(--tds-bk-s) * 0.16)));
+}
+
+/* Buttons under the book */
+.tds-bk__bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: clamp(16px, 2.6vw, 28px);
+  font: 700 13px / 1 var(--tds-sans, system-ui, sans-serif);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tds-bk-soft);
+}
+
+.tds-bk__status {
+  min-width: 10.5em;
+  text-align: center;
+}
+
+.tds-bk__btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid var(--tds-bk-ink);
+  background: var(--tds-bk-paper);
+  color: var(--tds-bk-ink);
+  box-shadow: 0 3px 0 var(--tds-bk-ink);
+  font: inherit;
+  font-size: 18px;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.16s, background 0.16s, color 0.16s, opacity 0.16s;
+}
+
+.tds-bk__btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--tds-bk-ink);
+  background: var(--tds-bk-ink);
+  color: var(--tds-bk-paper);
+}
+
+.tds-bk__btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--tds-bk-ink);
+}
+
+.tds-bk__btn:focus-visible {
+  outline: 2px solid var(--tds-bk-accent);
+  outline-offset: 3px;
+}
+
+.tds-bk__btn:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ---- Page building blocks ---- */
+.tds-bkp {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--u));
+  padding: calc(40 * var(--u)) calc(40 * var(--u)) calc(48 * var(--u));
+}
+
+.tds-bkp__kicker {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: calc(10 * var(--u));
+  border-bottom: calc(1.8 * var(--u)) solid var(--tds-bk-ink);
+  font: 700 calc(10.5 * var(--u)) / 1 var(--tds-sans, system-ui, sans-serif);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tds-bk-accent);
+}
+
+.tds-bkp__kicker span:last-child {
+  color: var(--tds-bk-soft);
+  letter-spacing: 0.16em;
+}
+
+.tds-bkp__h {
+  margin: 0;
+  font: 600 calc(38 * var(--u)) / 1.04 var(--tds-display, Georgia, serif);
+  letter-spacing: -0.02em;
+}
+
+.tds-bkp__h--sm {
+  font-size: calc(30 * var(--u));
+}
+
+.tds-bkp__p {
+  margin: 0;
+  font-size: calc(15.5 * var(--u));
+  line-height: 1.45;
+  color: var(--tds-bk-soft);
+}
+
+.tds-bkp__no {
+  position: absolute;
+  bottom: calc(22 * var(--u));
+  font: 700 calc(10.5 * var(--u)) / 1 var(--tds-sans, system-ui, sans-serif);
+  letter-spacing: 0.24em;
+  color: var(--tds-bk-soft);
+}
+
+.tds-bk__face--front .tds-bkp__no {
+  right: calc(38 * var(--u));
+}
+
+.tds-bk__face--back .tds-bkp__no {
+  left: calc(38 * var(--u));
+}
+
+/* The two covers */
+.tds-bkp--cover {
+  align-items: flex-start;
+  justify-content: space-between;
+  background: linear-gradient(150deg, #c64b30, var(--tds-bk-cover) 58%, #95321e);
+  color: var(--tds-bk-cover-ink);
+}
+
+.tds-bkp--cover::before {
+  content: "";
+  position: absolute;
+  inset: calc(16 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 246, 230, 0.56);
+  border-radius: calc(6 * var(--u));
+  pointer-events: none;
+}
+
+.tds-bkp--cover::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(24 * var(--u));
+  width: calc(1.5 * var(--u));
+  background: rgba(255, 246, 230, 0.22);
+  pointer-events: none;
+}
+
+.tds-bkp__cover-top {
+  font: 700 calc(11 * var(--u)) / 1 var(--tds-sans, system-ui, sans-serif);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  padding: calc(7 * var(--u)) calc(11 * var(--u));
+  border: calc(1.5 * var(--u)) solid rgba(255, 246, 230, 0.55);
+  border-radius: 999px;
+}
+
+.tds-bkp__cover-title {
+  margin: 0;
+  font: 700 calc(72 * var(--u)) / 0.94 var(--tds-display, Georgia, serif);
+  letter-spacing: -0.025em;
+}
+
+.tds-bkp__cover-sub {
+  margin: calc(8 * var(--u)) 0 0;
+  font: italic calc(17 * var(--u)) / 1.25 var(--tds-display, Georgia, serif);
+  opacity: 0.92;
+}
+
+.tds-bkp__emblem {
+  align-self: center;
+  width: calc(136 * var(--u));
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 246, 230, 0.12);
+  border: calc(2.5 * var(--u)) solid currentColor;
+  box-shadow: 0 0 0 calc(6 * var(--u)) var(--tds-bk-cover), 0 0 0 calc(8 * var(--u)) rgba(255, 246, 230, 0.65);
+}
+
+.tds-bkp--cover .tds-bkp__cover-foot {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 700 calc(11 * var(--u)) / 1 var(--tds-sans, system-ui, sans-serif);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
