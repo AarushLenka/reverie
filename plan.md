@@ -49,11 +49,13 @@ This plan records the shipped code and the external setup needed to activate it.
 
 ## Phase 5: launch preparation
 
-**Status: queued**
+**Status: complete (code and runbook); cloud activation pending owner credentials**
 
 - Add `.env.example`, Supabase setup SQL, migration instructions, Vercel cron cleanup, and a deployment runbook.
 - Document the data collected, where it is stored, owner backup, pause behavior, and deletion behavior.
 - Keep production fail-closed; no demo storage or credentials are configured in this repository.
+
+**Activation steps:** create the Supabase owner account and restricted database role, apply migrations, bind the owner UUID, configure Vercel runtime variables and the production origin, then deploy and exercise one real submission and owner export/delete flow. These steps require the owner's cloud accounts and credentials and are not performed from this repository.
 
 ## Scope guardrails
 
