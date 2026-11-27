@@ -41,3 +41,7 @@ Use short, purposeful movement: a cover opening, a leaf turning, a stamp landing
 ## Reference boundaries
 
 Use the visual cues and interaction requirements from `aethetic.txt` and `book.md`; do not copy the unrelated footer's game brand, sample character dialogue, sample passport copy, or remote demo photography. Use original book copy and local assets. Keep any page-flip implementation replaceable so the form data and navigation do not depend on a particular animation library.
+
+## Phase 1 application
+
+Reading this as a personal slam-book app for one owner and their friends, in a warm doodle-notebook style: **ENERGY 2 / RHYTHM 2 / MOTION 2**. The clay-red cover, paper grain, and page shadows make the book the focal point. A system serif gives the cover and page heading a printed-book voice, while the sans serif keeps labels and controls clear. The small stars, heart, and flower are original scrapbook marks. The cover-to-spread transition is brief and turns off under reduced motion.

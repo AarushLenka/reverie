@@ -13,14 +13,16 @@ This plan turns the aesthetic and interaction references into reviewable stages.
 
 ## Phase 1: inspect and scaffold
 
-**Status: next**
+**Status: complete**
 
 - Inspect repository conventions, installed runtimes, and deployment target before choosing package versions or adding dependencies.
 - Scaffold a TypeScript React application with an App Router, Tailwind CSS, and a shadcn-compatible UI structure.
 - Set up design tokens for paper, ink, accents, type, page dimensions, and focus states.
 - Create a working home route and a small responsive book shell with an original cover.
+- Add a local-only cover-to-sample-page interaction with keyboard focus management and a reduced-motion path. The sample contains no friend prompts or saved entries.
+- Add local run instructions. No production services or credentials are configured.
 
-**Exit condition:** the app starts locally; the cover and one sample interior page render at desktop and phone widths; no live service credentials are needed.
+**Exit condition:** met. The app starts locally; the cover and sample interior page render at desktop and phone widths; no live service credentials are needed.
 
 ## Phase 2: book navigation and visual system
 
