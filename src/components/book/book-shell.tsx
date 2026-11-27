@@ -13,6 +13,7 @@ type BookShellProps = {
   finalActionDisabled?: boolean;
   finalActionPendingLabel?: string;
   isFinalActionPending?: boolean;
+  navigationDisabled?: boolean;
 };
 
 export function BookShell({
@@ -25,6 +26,7 @@ export function BookShell({
   finalActionDisabled = false,
   finalActionPendingLabel = "Saving…",
   isFinalActionPending = false,
+  navigationDisabled = false,
 }: BookShellProps) {
   const pages = Children.toArray(children);
   const [page, setPage] = useState<number | null>(null);
@@ -47,6 +49,7 @@ export function BookShell({
   }
 
   function advance() {
+    if (navigationDisabled) return;
     if (page === null) {
       goToPage(0);
     } else if (page === pages.length - 1) {
@@ -58,6 +61,7 @@ export function BookShell({
   }
 
   function onBookKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (navigationDisabled) return;
     const target = event.target as HTMLElement;
     if (target.closest("button, a, input, textarea, select, [contenteditable='true']")) return;
 
@@ -145,6 +149,7 @@ export function BookShell({
             variant="outline"
             className="book-controls__button"
             onClick={() => goToPage(page === 0 ? null : page - 1)}
+            disabled={navigationDisabled}
             aria-label={page === 0 ? "Back to cover" : "Previous page"}
           >
             Back
@@ -157,7 +162,7 @@ export function BookShell({
             variant="ink"
             className="book-controls__button"
             onClick={advance}
-            disabled={page === pages.length - 1 && finalActionDisabled}
+            disabled={navigationDisabled || (page === pages.length - 1 && finalActionDisabled)}
             aria-label={page === pages.length - 1 ? finalActionLabel : "Next page"}
           >
             {page === pages.length - 1

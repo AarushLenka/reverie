@@ -1,4 +1,5 @@
 import { BookShell } from "@/components/book/book-shell";
+import Link from "next/link";
 
 function DoodleMark({ className = "" }: { className?: string }) {
   return (
@@ -74,6 +75,10 @@ export function BookExperience() {
           />
         </BookShell>
 
+        <nav className="home-actions" aria-label="Reverie links">
+          <Link className="button button--ink" href="/sign">Leave a page</Link>
+          <Link className="owner-link" href="/owner/sign-in">Owner sign in</Link>
+        </nav>
         <p className="page-hint">Open the cover and turn through a few sample pages.</p>
       </section>
 
