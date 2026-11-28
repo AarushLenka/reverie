@@ -22,7 +22,7 @@
   --notice-ok-ink: #214a2c;
   --display: "Fraunces", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   --sans: "Plus Jakarta Sans", "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
-  --book-font: var(--font-viktorie), "viktorie", "Bradley Hand", "Segoe Print", "Chalkboard SE", cursive, sans-serif;
+  --book-font: "Bradley Hand", "Segoe Print", "Chalkboard SE", cursive, sans-serif;
   --tds-display: var(--book-font);
   --tds-sans: var(--book-font);
   --dcf-bg: var(--paper);
