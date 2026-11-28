@@ -669,22 +669,7 @@
   transform: rotate(-4deg);
 }
 
-/* ---- Packed Doodle Crowd SVG Background on Covers ---- */
-.tds-bk__cover-doodles {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.94;
-  pointer-events: none;
-  z-index: 1;
-}
-
-[data-theme="dark"] .tds-bk__cover-doodles {
-  opacity: 0.86;
-}
-
-/* Make sure all cover content floats above the doodle background */
+/* Keep cover content above its paper frame */
 .tds-bkp--cover .tds-bkp__cover-top,
 .tds-bkp--cover .tds-bkp__cover-title-box,
 .tds-bkp--cover .tds-bkp__cover-foot,

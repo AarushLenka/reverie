@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { PageFlipBook, type BookLeaf } from "@/components/tds/page-flip-book/PageFlipBook";
-import { CoverDoodleCrowd, DoodleArrowMark, DoodleIcon, MascotMedallion, PaperClipMark, type DoodleKind } from "@/components/doodle/doodle-marks";
+import { DoodleArrowMark, DoodleIcon, MascotMedallion, PaperClipMark, type DoodleKind } from "@/components/doodle/doodle-marks";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import {
   DEFAULT_WELCOME,
@@ -183,7 +183,6 @@ function ScrapFace({
   return (
     <>
       <div className="tds-bk__paper" data-paper={paper}>
-        {cover ? <CoverDoodleCrowd className="tds-bk__cover-doodles" /> : null}
         <BinderHoles side={holesSide} />
       </div>
       {tab && onTabClick ? (
@@ -998,9 +997,6 @@ export function GuestEntry() {
     if (spread === 0) {
       return (
         <div className="mob-book__cover">
-          <div className="mob-book__cover-art" aria-hidden="true">
-            <CoverDoodleCrowd className="tds-bk__cover-doodles" />
-          </div>
           {renderMobileSpiral()}
           <span className="scrap-tape scrap-tape--tr scrap-tape--orange" aria-hidden="true" />
           <span className="scrap-tape scrap-tape--br" aria-hidden="true" />
@@ -1170,9 +1166,6 @@ export function GuestEntry() {
 
     return (
       <div className="mob-book__cover">
-        <div className="mob-book__cover-art" aria-hidden="true">
-          <CoverDoodleCrowd className="tds-bk__cover-doodles" />
-        </div>
         {renderMobileSpiral()}
         <span className="tds-bkp__cover-top">Reverie</span>
         <div className="tds-bkp__cover-title-box">

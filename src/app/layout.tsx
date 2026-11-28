@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { Covered_By_Your_Grace } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-const viktorieFont = localFont({
-  src: "./fonts/viktorie.ttf",
+const coveredByYourGrace = Covered_By_Your_Grace({
+  subsets: ["latin"],
   weight: "400",
-  style: "normal",
-  variable: "--font-viktorie",
+  variable: "--font-covered-by-your-grace",
   display: "swap",
 });
 
@@ -20,7 +19,7 @@ const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("reverie-t
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={viktorieFont.variable} suppressHydrationWarning>
+    <html lang="en" className={coveredByYourGrace.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>

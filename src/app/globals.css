@@ -22,7 +22,7 @@
   --notice-ok-ink: #214a2c;
   --display: "Fraunces", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   --sans: "Plus Jakarta Sans", "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
-  --book-font: "Bradley Hand", "Segoe Print", "Chalkboard SE", cursive, sans-serif;
+  --book-font: var(--font-covered-by-your-grace), "Covered By Your Grace", "Bradley Hand", "Segoe Print", "Chalkboard SE", cursive, sans-serif;
   --tds-display: var(--book-font);
   --tds-sans: var(--book-font);
   --dcf-bg: var(--paper);
@@ -707,7 +707,7 @@ button:disabled {
   line-height: 1.45;
 }
 
-/* ---- Grunge Scrapbook Book Form Controls (Viktorie + handwriting fallback) ---- */
+/* ---- Grunge scrapbook book controls ---- */
 
 .tds-bkp__cover-open,
 .tds-bkp__cover-link {
@@ -1163,29 +1163,7 @@ button:disabled {
   font: 700 48px / 0.92 var(--book-font);
 }
 
-/* Cover doodle crowd art for mobile */
-.mob-book__cover-art {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.mob-book__cover-art .tds-bk__cover-doodles {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.94;
-}
-
-[data-theme="dark"] .mob-book__cover-art .tds-bk__cover-doodles {
-  opacity: 0.86;
-}
-
-/* Ensure mobile cover content floats above doodle art */
+/* Keep mobile cover content above its paper frame */
 .mob-book__cover .tds-bkp__cover-top,
 .mob-book__cover .tds-bkp__cover-title-box,
 .mob-book__cover .scrap-note-corner,

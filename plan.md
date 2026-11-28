@@ -62,7 +62,7 @@ This plan records the shipped code and the external setup needed to activate it.
 
 - Replace the landing page with a non-scrollable, navbar-free Doodle Crew hero (`Aarush's slam book`) holding the `Sign the slam book`, `Owner shelf`, and theme toggle actions.
 - Keep the book hidden on `/` so the slam book only appears when opening `/sign`.
-- Restyle the 3D `PageFlipBook` and mobile fallback in a grunge Doodle-Crew scrapbook aesthetic using Adobe Fonts `viktorie` for all book text, without `Prompt` or `Required prompt` boilerplate.
+- Restyle the 3D `PageFlipBook` and mobile fallback in a grunge Doodle-Crew scrapbook aesthetic using Google Fonts `Covered By Your Grace` for all book text, without `Prompt` or `Required prompt` boilerplate.
 - Add full Light and Dark mode across all routes and polish mobile responsiveness.
 
 **Activation steps:** create or confirm the Supabase owner Auth account, bind its UUID to the singleton settings row, confirm public sign-ups are disabled, configure Vercel runtime variables and the production origin, then deploy and exercise one real submission and owner export/delete flow. The restricted runtime role, initial migration, and app-role RLS policies are already configured in Supabase.
