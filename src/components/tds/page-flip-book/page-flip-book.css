@@ -11,10 +11,10 @@
   --tds-bk-accent: var(--accent, #ff5a26);
   --tds-bk-cover: #201e1b;
   --tds-bk-cover-ink: #fbf7ee;
-  width: min(100%, 1020px, calc((100svh - 190px) * 10 / 7));
+  width: min(100%, 1080px, calc((100svh - 175px) * 10 / 7 + 120px));
   margin-inline: auto;
-  padding-inline: 28px;
-  padding-top: 18px;
+  padding-inline: clamp(44px, 5.5vw, 72px);
+  padding-top: 22px;
   container-type: inline-size;
   --u: calc(100cqw / 1000);
   outline: none;
@@ -130,7 +130,7 @@
   overflow: visible;
   background: transparent;
   color: var(--tds-bk-ink);
-  font: 500 calc(19 * var(--u)) / 1.32 var(--book-font);
+  font: 500 calc(23 * var(--u)) / 1.28 var(--book-font);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -383,18 +383,18 @@
 
 .tds-bkp__h {
   margin: 0;
-  font: 700 calc(42 * var(--u)) / 1 var(--book-font);
+  font: 700 calc(46 * var(--u)) / 1 var(--book-font);
   letter-spacing: 0;
 }
 
 .tds-bkp__h--sm {
-  font-size: calc(34 * var(--u));
+  font-size: calc(38 * var(--u));
 }
 
 .tds-bkp__p {
   margin: 0;
-  font-size: calc(18.5 * var(--u));
-  line-height: 1.32;
+  font-size: calc(22 * var(--u));
+  line-height: 1.28;
   color: var(--tds-bk-soft);
 }
 
@@ -404,13 +404,13 @@
   z-index: 8;
   display: inline-flex;
   align-items: center;
-  gap: calc(4 * var(--u));
-  padding: calc(6 * var(--u)) calc(12 * var(--u));
+  justify-content: center;
+  padding: calc(7 * var(--u)) calc(9 * var(--u));
   border: calc(2 * var(--u)) solid #181715;
   background: var(--marigold, #ffd23f);
   color: #181715;
-  font: 700 calc(13.5 * var(--u)) / 1 var(--book-font);
-  letter-spacing: 0.03em;
+  font: 700 calc(15 * var(--u)) / 1 var(--book-font);
+  letter-spacing: 0.02em;
   white-space: nowrap;
   cursor: pointer;
   box-shadow: calc(2.5 * var(--u)) calc(2.5 * var(--u)) 0 #181715;
@@ -498,26 +498,26 @@
   transform: rotate(-20deg);
 }
 
-/* ---- Hanging Paperclip Note sticking above top edge ---- */
+/* ---- Hanging Paperclip Note ---- */
 .scrap-clip-card {
   position: relative;
-  margin-top: calc(-42 * var(--u));
+  margin-top: calc(-14 * var(--u));
   padding: calc(12 * var(--u)) calc(14 * var(--u)) calc(12 * var(--u)) calc(18 * var(--u));
   border: calc(2.2 * var(--u)) solid var(--tds-bk-ink);
   border-radius: calc(6 * var(--u));
   background: var(--field-bg);
   color: var(--ink);
   box-shadow: calc(3.5 * var(--u)) calc(3.5 * var(--u)) 0 var(--tds-bk-ink);
-  transform: rotate(-2.2deg);
+  transform: rotate(-1.8deg);
   z-index: 7;
 }
 
 .scrap-clip-svg {
   position: absolute;
-  top: calc(-26 * var(--u));
+  top: calc(-24 * var(--u));
   right: calc(18 * var(--u));
   width: calc(28 * var(--u));
-  height: calc(52 * var(--u));
+  height: calc(50 * var(--u));
   color: var(--tds-bk-ink);
   transform: rotate(8deg);
   pointer-events: none;
@@ -607,7 +607,7 @@
   border-radius: calc(4 * var(--u));
   background: var(--marigold, #ffd23f);
   color: #181715;
-  font-size: calc(18 * var(--u));
+  font-size: calc(21 * var(--u));
   font-weight: 700;
   transform: rotate(-2.8deg);
   box-shadow: calc(3 * var(--u)) calc(3 * var(--u)) 0 #000000;
@@ -628,13 +628,13 @@
 
 .tds-bkp__cover-title {
   margin: 0;
-  font: 700 calc(64 * var(--u)) / 0.88 var(--book-font);
+  font: 700 calc(68 * var(--u)) / 0.88 var(--book-font);
   letter-spacing: -0.01em;
 }
 
 .tds-bkp__cover-sub {
   margin: calc(4 * var(--u)) 0 0;
-  font: 700 calc(20 * var(--u)) / 1.15 var(--book-font);
+  font: 700 calc(23 * var(--u)) / 1.15 var(--book-font);
   color: #b83712;
 }
 

@@ -16,9 +16,9 @@ import {
   type Question,
 } from "@/lib/questions";
 
-const MAX_SOURCE_IMAGE_BYTES = 15 * 1024 * 1024;
 const TOTAL_SPREADS = 7;
 const BINDER_HOLE_COUNT = 12;
+const TARGET_COMPRESSED_BYTES = Math.floor(MAX_IMAGE_BYTES * 0.94);
 
 type PaperStyle = "dots" | "grid" | "ruled" | "kraft" | "cover";
 
@@ -31,12 +31,12 @@ type EdgeTabSpec = {
 };
 
 const EDGE_TABS: EdgeTabSpec[] = [
-  { label: "01 YOU", topPercent: 14, rotateDeg: -2, color: "marigold", targetSpread: 1 },
-  { label: "02 MET", topPercent: 27, rotateDeg: 2.4, color: "orange", targetSpread: 2 },
-  { label: "03 VAULT", topPercent: 40, rotateDeg: -1.6, color: "cream", targetSpread: 3 },
-  { label: "04 NOTE", topPercent: 53, rotateDeg: 2, color: "sage", targetSpread: 4 },
-  { label: "05 SNAP", topPercent: 66, rotateDeg: -2.4, color: "rose", targetSpread: 5 },
-  { label: "06 SEAL", topPercent: 79, rotateDeg: 1.5, color: "marigold", targetSpread: 6 },
+  { label: "YOU", topPercent: 14, rotateDeg: -2, color: "marigold", targetSpread: 1 },
+  { label: "MET", topPercent: 27, rotateDeg: 2.2, color: "orange", targetSpread: 2 },
+  { label: "VAULT", topPercent: 40, rotateDeg: -1.5, color: "cream", targetSpread: 3 },
+  { label: "NOTE", topPercent: 53, rotateDeg: 2, color: "sage", targetSpread: 4 },
+  { label: "SNAP", topPercent: 66, rotateDeg: -2.2, color: "rose", targetSpread: 5 },
+  { label: "SEAL", topPercent: 79, rotateDeg: 1.5, color: "marigold", targetSpread: 6 },
 ];
 
 type PublicSettings = {
@@ -55,41 +55,94 @@ function bytesToHex(bytes: Uint8Array) {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+async function decodeImageSource(file: File): Promise<{ width: number; height: number; draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void; cleanup: () => void }> {
+  if (typeof createImageBitmap === "function") {
+    try {
+      const bitmap = await createImageBitmap(file);
+      return {
+        width: bitmap.width,
+        height: bitmap.height,
+        draw: (ctx, w, h) => ctx.drawImage(bitmap, 0, 0, w, h),
+        cleanup: () => bitmap.close(),
+      };
+    } catch {
+      // Fall back to HTMLImageElement below if createImageBitmap rejects this container.
+    }
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("This image could not be opened. Try another photo."));
+      el.src = objectUrl;
+    });
+    return {
+      width: img.naturalWidth,
+      height: img.naturalHeight,
+      draw: (ctx, w, h) => ctx.drawImage(img, 0, 0, w, h),
+      cleanup: () => URL.revokeObjectURL(objectUrl),
+    };
+  } catch (error) {
+    URL.revokeObjectURL(objectUrl);
+    throw error;
+  }
+}
+
 async function compressPhoto(file: File): Promise<File> {
-  if (!(IMAGE_TYPES as readonly string[]).includes(file.type)) {
-    throw new Error("Choose a JPEG, PNG, or WebP image.");
-  }
-  if (file.size > MAX_SOURCE_IMAGE_BYTES) {
-    throw new Error("Choose an image smaller than 15 MB.");
+  const looksLikeImage =
+    !file.type ||
+    file.type.startsWith("image/") ||
+    /\.(jpe?g|png|webp|gif|avif|bmp|heic|heif|tiff?)$/i.test(file.name);
+
+  if (!looksLikeImage) {
+    throw new Error("Choose an image file to attach.");
   }
 
-  let bitmap: ImageBitmap;
+  const decoded = await decodeImageSource(file);
   try {
-    bitmap = await createImageBitmap(file);
-  } catch {
-    throw new Error("This image could not be opened. Try a JPEG, PNG, or WebP photo.");
-  }
+    const largestSide = Math.max(decoded.width, decoded.height);
+    if (!largestSide) throw new Error("This image appears empty. Try another photo.");
 
-  try {
-    const largestSide = Math.max(bitmap.width, bitmap.height);
-    const scale = Math.min(1, 2000 / largestSide);
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("Photo editing is not available in this browser.");
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const maxSides = [2000, 1600, 1280, 960, 720, 480];
+    const qualities = [0.84, 0.72, 0.58, 0.44, 0.3];
+    const formats: Array<{ mime: "image/webp" | "image/jpeg"; ext: string }> = [
+      { mime: "image/webp", ext: "webp" },
+      { mime: "image/jpeg", ext: "jpg" },
+    ];
 
-    for (const quality of [0.84, 0.76, 0.68]) {
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", quality));
-      if (!blob) continue;
-      if (blob.size <= MAX_IMAGE_BYTES && (IMAGE_TYPES as readonly string[]).includes(blob.type)) {
-        return new File([blob], "reverie-photo.webp", { type: blob.type, lastModified: Date.now() });
+    for (const sideLimit of maxSides) {
+      const scale = Math.min(1, sideLimit / largestSide);
+      const width = Math.max(1, Math.round(decoded.width * scale));
+      const height = Math.max(1, Math.round(decoded.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Photo editing is not available in this browser.");
+      decoded.draw(context, width, height);
+
+      for (const fmt of formats) {
+        if (fmt.mime === "image/jpeg") {
+          context.globalCompositeOperation = "destination-over";
+          context.fillStyle = "#fffdf8";
+          context.fillRect(0, 0, width, height);
+          context.globalCompositeOperation = "source-over";
+        }
+        for (const quality of qualities) {
+          const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, fmt.mime, quality));
+          if (!blob) continue;
+          if (blob.size <= TARGET_COMPRESSED_BYTES && (IMAGE_TYPES as readonly string[]).includes(blob.type)) {
+            return new File([blob], `reverie-photo.${fmt.ext}`, { type: blob.type, lastModified: Date.now() });
+          }
+        }
       }
     }
-    throw new Error("This photo is still over 2 MB after resizing. Try a smaller image.");
+
+    throw new Error("This image could not be compressed small enough. Try another photo.");
   } finally {
-    bitmap.close();
+    decoded.cleanup();
   }
 }
 
@@ -158,6 +211,8 @@ function LeftDoodleNote({
   paper,
   cardRotate,
   badge,
+  tab,
+  onTabClick,
   onPrev,
 }: {
   doodle: DoodleKind;
@@ -166,10 +221,12 @@ function LeftDoodleNote({
   paper: PaperStyle;
   cardRotate: number;
   badge?: string;
+  tab?: EdgeTabSpec;
+  onTabClick?: (target: number) => void;
   onPrev: () => void;
 }) {
   return (
-    <ScrapFace paper={paper} holesSide="right">
+    <ScrapFace paper={paper} holesSide="right" tab={tab} tabSide="left" onTabClick={onTabClick}>
       <div className="tds-bkp__aside">
         <div
           className="scrap-card scrap-card--torn"
@@ -314,6 +371,7 @@ export function GuestEntry() {
   const [isMobile, setIsMobile] = useState(false);
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [settings, setSettings] = useState<PublicSettings | null>(null);
@@ -406,7 +464,7 @@ export function GuestEntry() {
   }
 
   function nextFrom(currentSpread: number) {
-    if (status === "submitting") return;
+    if (status === "submitting" || photoBusy) return;
     if (!validateSpread(currentSpread)) return;
     setSpread(Math.min(TOTAL_SPREADS, currentSpread + 1));
   }
@@ -417,15 +475,20 @@ export function GuestEntry() {
   }
 
   async function onPhotoChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.[0];
+    const inputEl = event.currentTarget;
+    const file = inputEl.files?.[0];
     setPhotoError("");
     if (!file) return;
+    setPhotoBusy(true);
     try {
       const resized = await compressPhoto(file);
       setPhoto(resized);
       attemptRef.current = null;
     } catch (error) {
       setPhotoError(error instanceof Error ? error.message : "Choose another image.");
+      inputEl.value = "";
+    } finally {
+      setPhotoBusy(false);
     }
   }
 
@@ -452,7 +515,7 @@ export function GuestEntry() {
   }
 
   async function submitEntry() {
-    if (status === "submitting" || status === "success") return;
+    if (status === "submitting" || status === "success" || photoBusy) return;
     const nextErrors: Record<string, string> = {};
     if (!entry.name.trim()) nextErrors.name = "Tell Aarush your name.";
     if (!entry.answers.how_we_met.trim()) nextErrors.how_we_met = "Leave a little answer here.";
@@ -541,7 +604,7 @@ export function GuestEntry() {
     }
   }
 
-  const canSubmit = status !== "submitting" && status !== "success" && Boolean(settings?.available && settings.submissions_open);
+  const canSubmit = status !== "submitting" && status !== "success" && !photoBusy && Boolean(settings?.available && settings.submissions_open);
   const filledCount = Object.values(entry.answers).filter((answer) => answer.trim()).length + (entry.name.trim() ? 1 : 0);
   const welcomeCopy = settings?.welcome_text || DEFAULT_WELCOME;
 
@@ -588,7 +651,7 @@ export function GuestEntry() {
         </ScrapFace>
       ),
       back: (
-        <ScrapFace paper="kraft" holesSide="right" tab={EDGE_TABS[0]} tabSide="left" onTabClick={setSpread}>
+        <ScrapFace paper="kraft" holesSide="right">
           <div className="tds-bkp__aside">
             <div className="scrap-clip-card">
               <PaperClipMark className="scrap-clip-svg" />
@@ -641,6 +704,8 @@ export function GuestEntry() {
           paper="grid"
           cardRotate={-1.6}
           badge="origin!"
+          tab={EDGE_TABS[0]}
+          onTabClick={setSpread}
           onPrev={() => prevFrom(2)}
         />
       ),
@@ -667,6 +732,8 @@ export function GuestEntry() {
           paper="ruled"
           cardRotate={1.5}
           badge="core mem"
+          tab={EDGE_TABS[1]}
+          onTabClick={setSpread}
           onPrev={() => prevFrom(3)}
         />
       ),
@@ -693,6 +760,8 @@ export function GuestEntry() {
           paper="kraft"
           cardRotate={-1.8}
           badge="no rush"
+          tab={EDGE_TABS[2]}
+          onTabClick={setSpread}
           onPrev={() => prevFrom(4)}
         />
       ),
@@ -712,7 +781,7 @@ export function GuestEntry() {
         </ScrapFace>
       ),
       back: (
-        <ScrapFace paper="dots" holesSide="right" tab={EDGE_TABS[4]} tabSide="left" onTabClick={setSpread}>
+        <ScrapFace paper="dots" holesSide="right" tab={EDGE_TABS[3]} tabSide="left" onTabClick={setSpread}>
           <div className="tds-bkp__aside">
             <div className={`tds-bkp__polaroid${photoPreview ? " has-photo" : ""}`}>
               <span className="scrap-tape scrap-tape--tl scrap-tape--orange" aria-hidden="true" />
@@ -745,7 +814,7 @@ export function GuestEntry() {
               <span className="scrap-tape scrap-tape--tr" aria-hidden="true" />
               <h2 className="tds-bkp__h tds-bkp__h--sm">Add one photo together.</h2>
             </div>
-            <p className="tds-bkp__p">JPEG, PNG, or WebP. Resized neatly in your tab before saving (2 MB max).</p>
+            <p className="tds-bkp__p">Pick any photo — it&apos;s compressed automatically under 2 MB to save space.</p>
 
             <label className="tds-bkp__label" htmlFor="desk-entry-photo">
               <span>Pick an image</span>
@@ -756,18 +825,20 @@ export function GuestEntry() {
               id="desk-entry-photo"
               className="tds-bkp__file"
               type="file"
-              disabled={status === "submitting" || status === "success"}
-              accept={IMAGE_TYPES.join(",")}
-              onChange={onPhotoChange}
+              disabled={status === "submitting" || status === "success" || photoBusy}
+              accept="image/*"
+              onChange={(event) => void onPhotoChange(event)}
             />
             {photoError ? (
               <p className="tds-bkp__err" role="alert">
                 {photoError}
               </p>
             ) : null}
-            {photo ? (
+            {photoBusy ? (
+              <p className="tds-bkp__notice">Compressing photo to fit neatly in the book…</p>
+            ) : photo ? (
               <div className="tds-bkp__photo-actions">
-                <span>{photo.name}</span>
+                <span>✓ Photo attached ({Math.ceil(photo.size / 1024)} KB)</span>
                 <button type="button" className="tds-bkp__mini-btn" onClick={clearPhoto} disabled={status === "submitting" || status === "success"}>
                   Remove
                 </button>
@@ -778,17 +849,17 @@ export function GuestEntry() {
 
             <div className="tds-bkp__actions">
               <span />
-              <button type="button" className="tds-bkp__next-btn" onClick={() => nextFrom(5)} disabled={status === "submitting"}>
-                <span>Review page →</span>
+              <button type="button" className="tds-bkp__next-btn" onClick={() => nextFrom(5)} disabled={status === "submitting" || photoBusy}>
+                <span>{photoBusy ? "Compressing…" : "Review page →"}</span>
               </button>
             </div>
           </div>
         </ScrapFace>
       ),
       back: (
-        <ScrapFace paper="grid" holesSide="right" tab={EDGE_TABS[5]} tabSide="left" onTabClick={setSpread}>
+        <ScrapFace paper="grid" holesSide="right" tab={EDGE_TABS[4]} tabSide="left" onTabClick={setSpread}>
           <div className="tds-bkp__form-zone tds-bkp__review-wrap" data-no-flip>
-            <div className="scrap-clip-card" style={{ marginTop: "-32px", transform: "rotate(1.1deg)" }}>
+            <div className="scrap-clip-card" style={{ marginTop: "calc(4 * var(--u))", transform: "rotate(1.1deg)" }}>
               <PaperClipMark className="scrap-clip-svg" />
               <h3 className="tds-bkp__h tds-bkp__h--sm">Your page, as kept.</h3>
             </div>
@@ -838,7 +909,7 @@ export function GuestEntry() {
                     Edit
                   </button>
                 </dt>
-                <dd>{photo ? "One photo selected" : "No photo added"}</dd>
+                <dd>{photo ? `✓ Photo attached (${Math.ceil(photo.size / 1024)} KB)` : "No photo added"}</dd>
               </div>
             </dl>
             <div className="tds-bkp__page-nav">
@@ -993,7 +1064,7 @@ export function GuestEntry() {
           <div className="scrap-prompt-banner">
             <h2 className="mob-book__h">Add one photo together.</h2>
           </div>
-          <p className="mob-book__p">Optional. JPEG, PNG, or WebP resized in your browser (2 MB max).</p>
+          <p className="mob-book__p">Optional. Pick any photo — compressed automatically under 2 MB.</p>
           <label className="tds-bkp__label" htmlFor="mob-entry-photo">
             <span>Pick an image</span>
             <span>optional</span>
@@ -1003,22 +1074,22 @@ export function GuestEntry() {
             id="mob-entry-photo"
             className="tds-bkp__file"
             type="file"
-            disabled={status === "submitting" || status === "success"}
-            accept={IMAGE_TYPES.join(",")}
-            onChange={onPhotoChange}
+            disabled={status === "submitting" || status === "success" || photoBusy}
+            accept="image/*"
+            onChange={(event) => void onPhotoChange(event)}
           />
           {photoError ? (
             <p className="tds-bkp__err" role="alert">
               {photoError}
             </p>
           ) : null}
-          {photoPreview ? (
+          {photoBusy ? (
+            <p className="tds-bkp__notice">Compressing photo to fit neatly in the book…</p>
+          ) : photoPreview ? (
             <div className="mob-book__photo">
               <img src={photoPreview} alt="Preview of your selected photo" />
-              <div>
-                <span>
-                  {photo?.name} ({Math.ceil((photo?.size ?? 0) / 1024)} KB)
-                </span>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                <span>✓ Photo attached ({Math.ceil((photo?.size ?? 0) / 1024)} KB)</span>
                 <button type="button" className="tds-bkp__mini-btn" onClick={clearPhoto} disabled={status === "submitting" || status === "success"}>
                   Remove
                 </button>
@@ -1029,8 +1100,8 @@ export function GuestEntry() {
             <button type="button" className="tds-bkp__mini-btn" onClick={() => prevFrom(5)}>
               ← Back
             </button>
-            <button type="button" className="tds-bkp__next-btn" onClick={() => nextFrom(5)}>
-              <span>Review page →</span>
+            <button type="button" className="tds-bkp__next-btn" onClick={() => nextFrom(5)} disabled={photoBusy}>
+              <span>{photoBusy ? "Compressing…" : "Review page →"}</span>
             </button>
           </div>
         </div>
@@ -1092,7 +1163,7 @@ export function GuestEntry() {
                   <dt>
                     Photo <button type="button" onClick={() => setSpread(5)}>Edit</button>
                   </dt>
-                  <dd>{photo ? "One photo selected" : "No photo added"}</dd>
+                  <dd>{photo ? `✓ Photo attached (${Math.ceil(photo.size / 1024)} KB)` : "No photo added"}</dd>
                 </div>
               </dl>
               <div className="tds-bkp__actions">

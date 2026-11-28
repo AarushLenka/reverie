@@ -22,7 +22,7 @@
   --notice-ok-ink: #214a2c;
   --display: "Fraunces", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   --sans: "Plus Jakarta Sans", "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
-  --book-font: "viktorie", var(--font-book-fallback), "Bradley Hand", "Segoe Print", "Chalkboard SE", cursive, sans-serif;
+  --book-font: var(--font-viktorie), "viktorie", "Bradley Hand", "Segoe Print", "Chalkboard SE", cursive, sans-serif;
   --tds-display: var(--book-font);
   --tds-sans: var(--book-font);
   --dcf-bg: var(--paper);
@@ -759,15 +759,15 @@ button:disabled {
 
 .tds-bkp__nameplate span {
   display: block;
-  font-size: calc(13 * var(--u));
+  font-size: calc(17 * var(--u));
   color: var(--ink-soft);
 }
 
 .tds-bkp__nameplate strong {
   display: block;
   margin-top: calc(4 * var(--u));
-  font-size: calc(24 * var(--u));
-  line-height: 1.15;
+  font-size: calc(29 * var(--u));
+  line-height: 1.1;
 }
 
 .tds-bkp__ruled {
@@ -793,7 +793,7 @@ button:disabled {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: calc(10 * var(--u));
+  gap: calc(11 * var(--u));
   min-height: 0;
 }
 
@@ -802,12 +802,12 @@ button:disabled {
   justify-content: space-between;
   align-items: baseline;
   margin-top: calc(4 * var(--u));
-  font-size: calc(15.5 * var(--u));
+  font-size: calc(21 * var(--u));
   font-weight: 700;
 }
 
 .tds-bkp__label span:last-child {
-  font-size: calc(13 * var(--u));
+  font-size: calc(17 * var(--u));
   color: var(--ink-soft);
 }
 
@@ -819,7 +819,7 @@ button:disabled {
   padding: calc(11 * var(--u)) calc(14 * var(--u));
   background: var(--field-bg);
   color: var(--ink);
-  font: 400 calc(18 * var(--u)) / 1.4 var(--book-font);
+  font: 400 calc(24 * var(--u)) / 1.32 var(--book-font);
   box-shadow: calc(3 * var(--u)) calc(3 * var(--u)) 0 rgba(24, 23, 21, 0.16);
 }
 
@@ -827,32 +827,32 @@ button:disabled {
   flex: 1;
   min-height: calc(160 * var(--u));
   resize: none;
-  line-height: calc(30 * var(--u));
+  line-height: calc(32 * var(--u));
   background-image: repeating-linear-gradient(
     to bottom,
-    transparent 0 calc(28.5 * var(--u)),
-    var(--line) calc(28.5 * var(--u)) calc(30 * var(--u))
+    transparent 0 calc(30.5 * var(--u)),
+    var(--line) calc(30.5 * var(--u)) calc(32 * var(--u))
   );
 }
 
 .tds-bkp__file {
   width: 100%;
-  padding: calc(10 * var(--u));
+  padding: calc(11 * var(--u));
   border: calc(2.2 * var(--u)) dashed var(--ink);
   border-radius: calc(8 * var(--u));
   background: var(--field-bg);
   color: var(--ink);
-  font: 400 calc(15 * var(--u)) / 1.3 var(--book-font);
+  font: 400 calc(19 * var(--u)) / 1.25 var(--book-font);
 }
 
 .tds-bkp__file::file-selector-button {
   margin-right: calc(10 * var(--u));
-  padding: calc(8 * var(--u)) calc(14 * var(--u));
+  padding: calc(8 * var(--u)) calc(15 * var(--u));
   border: calc(2 * var(--u)) solid #181715;
   border-radius: 999px;
   background: var(--marigold);
   color: #181715;
-  font: 700 calc(14 * var(--u)) / 1 var(--book-font);
+  font: 700 calc(18 * var(--u)) / 1 var(--book-font);
   cursor: pointer;
 }
 
@@ -866,25 +866,25 @@ button:disabled {
 .tds-bkp__err {
   margin: 0;
   color: var(--accent-deep);
-  font-size: calc(14.5 * var(--u));
+  font-size: calc(19 * var(--u));
   font-weight: 700;
 }
 
 .tds-bkp__count {
-  font-size: calc(13 * var(--u));
+  font-size: calc(16 * var(--u));
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
 
 .tds-bkp__notice {
   margin: calc(4 * var(--u)) 0 0;
-  padding: calc(10 * var(--u)) calc(12 * var(--u));
+  padding: calc(10 * var(--u)) calc(13 * var(--u));
   border: calc(1.8 * var(--u)) dashed var(--ink);
   border-radius: calc(8 * var(--u));
   background: var(--notice-quiet-bg);
   color: var(--ink);
-  font-size: calc(14.5 * var(--u));
-  line-height: 1.4;
+  font-size: calc(19 * var(--u));
+  line-height: 1.32;
 }
 
 .tds-bkp__actions {
@@ -906,7 +906,7 @@ button:disabled {
   border-radius: 999px;
   border: calc(2.2 * var(--u)) solid var(--ink);
   padding: calc(10 * var(--u)) calc(18 * var(--u));
-  font: 700 calc(15 * var(--u)) / 1 var(--book-font);
+  font: 700 calc(19.5 * var(--u)) / 1 var(--book-font);
   cursor: pointer;
 }
 
@@ -944,7 +944,13 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: calc(8 * var(--u));
-  font-size: calc(14 * var(--u));
+  padding: calc(9 * var(--u)) calc(12 * var(--u));
+  border: calc(1.8 * var(--u)) dashed var(--sage);
+  border-radius: calc(8 * var(--u));
+  background: var(--notice-ok-bg);
+  color: var(--notice-ok-ink);
+  font-size: calc(19 * var(--u));
+  font-weight: 700;
 }
 
 .tds-bkp__polaroid {
@@ -986,29 +992,33 @@ button:disabled {
   justify-items: center;
   gap: calc(8 * var(--u));
   color: var(--ink-soft);
-  font-size: calc(15 * var(--u));
+  font-size: calc(20 * var(--u));
 }
 
 .tds-bkp__polaroid p {
   margin: calc(10 * var(--u)) 0 0;
-  font-size: calc(14.5 * var(--u));
+  font-size: calc(18.5 * var(--u));
   color: var(--ink-soft);
 }
 
 .tds-bkp__review-wrap {
-  overflow: hidden;
+  overflow: visible;
+  min-height: 0;
 }
 
 .tds-bkp__review {
-  margin: calc(4 * var(--u)) 0 0;
+  flex: 1;
+  min-height: 0;
+  margin: calc(6 * var(--u)) 0 0;
   display: grid;
-  gap: calc(8 * var(--u));
+  align-content: start;
+  gap: calc(9 * var(--u));
   overflow-y: auto;
   padding-right: calc(4 * var(--u));
 }
 
 .tds-bkp__review > div {
-  padding-bottom: calc(7 * var(--u));
+  padding-bottom: calc(8 * var(--u));
   border-bottom: calc(1.2 * var(--u)) dashed var(--line);
 }
 
@@ -1016,17 +1026,17 @@ button:disabled {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: calc(13.5 * var(--u));
+  font-size: calc(18.5 * var(--u));
   font-weight: 700;
   color: var(--accent-deep);
-  margin-bottom: calc(3 * var(--u));
+  margin-bottom: calc(2 * var(--u));
 }
 
 .tds-bkp__review dt button {
   border: 0;
   background: transparent;
   padding: 0;
-  font-size: calc(13 * var(--u));
+  font-size: calc(17.5 * var(--u));
   font-weight: 700;
   text-decoration: underline;
   color: var(--ink);
@@ -1034,8 +1044,8 @@ button:disabled {
 
 .tds-bkp__review dd {
   margin: 0;
-  font-size: calc(15 * var(--u));
-  line-height: 1.38;
+  font-size: calc(21.5 * var(--u));
+  line-height: 1.28;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: var(--ink);
@@ -1188,50 +1198,50 @@ button:disabled {
 }
 
 .mob-book__sheet .tds-bkp__h--sm {
-  font-size: 28px;
+  font-size: 32px;
 }
 
 .mob-book__sheet .tds-bkp__p {
-  font-size: 17.5px;
+  font-size: 21px;
 }
 
 .mob-book__sheet .tds-bkp__label {
-  font-size: 16px;
+  font-size: 20px;
 }
 
 .mob-book__sheet .tds-bkp__input,
 .mob-book__sheet .tds-bkp__textarea {
-  font-size: 18px;
+  font-size: 22px;
   padding: 11px 14px;
   border-width: 2px;
   border-radius: 10px;
 }
 
 .mob-book__sheet .tds-bkp__file {
-  font-size: 15px;
+  font-size: 18px;
   padding: 10px;
 }
 
 .mob-book__sheet .tds-bkp__file::file-selector-button {
-  font-size: 14px;
+  font-size: 17px;
   padding: 8px 14px;
 }
 
 .mob-book__sheet .tds-bkp__err,
 .mob-book__sheet .tds-bkp__count {
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .mob-book__sheet .tds-bkp__review dt {
-  font-size: 14px;
+  font-size: 18px;
 }
 
 .mob-book__sheet .tds-bkp__review dt button {
-  font-size: 13.5px;
+  font-size: 17px;
 }
 
 .mob-book__sheet .tds-bkp__review dd {
-  font-size: 16px;
+  font-size: 21px;
 }
 
 .mob-book__sheet .tds-bkp__mini-btn,
@@ -1239,7 +1249,7 @@ button:disabled {
 .mob-book__sheet .tds-bkp__send-btn {
   min-height: 46px;
   padding: 0 18px;
-  font-size: 16px;
+  font-size: 20px;
 }
 
 .mob-book__welcome {
