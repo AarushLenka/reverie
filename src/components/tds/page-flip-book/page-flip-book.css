@@ -1,14 +1,13 @@
-/* Page-Flip Book. Colours are the --tds-bk-* variables on .tds-bk (override them where you use the book). */
+/* Grunge Doodle-Crew 3D Scrapbook. Uses --tds-bk-* and --book-font variables. */
 .tds-bk {
-  --tds-bk-paper: #fffaf0;
-  --tds-bk-paper-left: #f7efdf;
-  --tds-bk-ink: #181715;
-  --tds-bk-soft: rgba(24, 23, 21, 0.72);
-  --tds-bk-accent: #ff5a26;
-  --tds-bk-cover: #b84229;
-  --tds-bk-cover-ink: #fff6e6;
-  /* as wide as its box (up to 1100px), but never taller than the screen */
-  width: min(100%, 1100px, calc((100svh - 150px) * 10 / 7));
+  --tds-bk-paper: var(--paper-light, #fffdf8);
+  --tds-bk-paper-left: var(--paper-warm, #f2e8d4);
+  --tds-bk-ink: var(--ink, #181715);
+  --tds-bk-soft: var(--ink-soft, #544d43);
+  --tds-bk-accent: var(--accent, #ff5a26);
+  --tds-bk-cover: #201e1b;
+  --tds-bk-cover-ink: #fbf7ee;
+  width: min(100%, 1080px, calc((100svh - 175px) * 10 / 7));
   margin-inline: auto;
   container-type: inline-size;
   outline: none;
@@ -16,10 +15,15 @@
   -webkit-user-select: none;
 }
 
+[data-theme="dark"] .tds-bk {
+  --tds-bk-cover: #151519;
+  --tds-bk-cover-ink: #f4f1ea;
+}
+
 .tds-bk:focus-visible .tds-bk__stage {
-  outline: 2px solid var(--tds-bk-accent);
+  outline: 2.5px dashed var(--tds-bk-accent);
   outline-offset: 10px;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
 .tds-bk__stage {
@@ -48,13 +52,12 @@
   right: 3%;
   bottom: -3%;
   height: 7%;
-  background: radial-gradient(closest-side, rgba(24, 20, 14, 0.36), transparent);
+  background: radial-gradient(closest-side, rgba(16, 14, 10, 0.44), transparent);
   filter: blur(8px);
   transform: translateZ(-2px);
   pointer-events: none;
 }
 
-/* A leaf is hinged on the spine (the middle of the book) and covers the right half. */
 .tds-bk__leaf {
   --tds-bk-s: 0;
   position: absolute;
@@ -67,32 +70,43 @@
 }
 
 .tds-bk__face {
-  --u: calc(100cqw / 1000); /* one pixel of a page designed 500 x 700 */
+  --u: calc(100cqw / 1000);
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: var(--tds-bk-paper);
+  background-color: var(--tds-bk-paper);
+  background-image:
+    radial-gradient(rgba(24, 23, 21, 0.08) 0.8px, transparent 0.8px),
+    radial-gradient(rgba(24, 23, 21, 0.05) 0.6px, transparent 0.6px);
+  background-size: 18px 18px, 11px 11px;
+  background-position: 0 0, 5px 7px;
   color: var(--tds-bk-ink);
-  font: 400 calc(16 * var(--u)) / 1.45 var(--tds-sans, system-ui, sans-serif);
+  font: 400 calc(17 * var(--u)) / 1.4 var(--book-font);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 
+[data-theme="dark"] .tds-bk__face {
+  background-image:
+    radial-gradient(rgba(244, 241, 234, 0.07) 0.8px, transparent 0.8px),
+    radial-gradient(rgba(244, 241, 234, 0.04) 0.6px, transparent 0.6px);
+}
+
 .tds-bk__face--front {
-  border-radius: 0 calc(10 * var(--u)) calc(10 * var(--u)) 0;
-  border: 1.5px solid rgba(24, 23, 21, 0.22);
+  border-radius: 0 calc(12 * var(--u)) calc(12 * var(--u)) 0;
+  border: calc(2.4 * var(--u)) solid var(--tds-bk-ink);
   border-left: 0;
 }
 
 .tds-bk__face--back {
   transform: rotateY(180deg);
-  border-radius: calc(10 * var(--u)) 0 0 calc(10 * var(--u));
-  background: var(--tds-bk-paper-left);
-  border: 1.5px solid rgba(24, 23, 21, 0.22);
+  border-radius: calc(12 * var(--u)) 0 0 calc(12 * var(--u));
+  background-color: var(--tds-bk-paper-left);
+  border: calc(2.4 * var(--u)) solid var(--tds-bk-ink);
   border-right: 0;
 }
 
-/* Shading: the shadow in the fold, plus light and dark that grow while the leaf is turning (--tds-bk-s is 0 flat, 1 upright). */
+/* Fold shadow + turning light */
 .tds-bk__face::after {
   content: "";
   position: absolute;
@@ -103,38 +117,38 @@
 
 .tds-bk__face--front::after {
   background:
-    linear-gradient(90deg, rgba(40, 28, 10, 0.28), rgba(40, 28, 10, 0.06) 9%, rgba(40, 28, 10, 0) 22%),
+    linear-gradient(90deg, rgba(20, 16, 10, 0.28), rgba(20, 16, 10, 0.06) 8%, rgba(20, 16, 10, 0) 20%),
     linear-gradient(90deg, rgba(0, 0, 0, calc(var(--tds-bk-s) * 0.34)), rgba(255, 255, 255, calc(var(--tds-bk-s) * 0.16)));
 }
 
 .tds-bk__face--back::after {
   background:
-    linear-gradient(270deg, rgba(40, 28, 10, 0.28), rgba(40, 28, 10, 0.06) 9%, rgba(40, 28, 10, 0) 22%),
+    linear-gradient(270deg, rgba(20, 16, 10, 0.28), rgba(20, 16, 10, 0.06) 8%, rgba(20, 16, 10, 0) 20%),
     linear-gradient(270deg, rgba(0, 0, 0, calc(var(--tds-bk-s) * 0.34)), rgba(255, 255, 255, calc(var(--tds-bk-s) * 0.16)));
 }
 
-/* Buttons under the book */
+/* Controls under the book */
 .tds-bk__bar {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
-  margin-top: clamp(16px, 2.6vw, 28px);
-  font: 700 13px / 1 var(--tds-sans, system-ui, sans-serif);
-  letter-spacing: 0.1em;
+  gap: 16px;
+  margin-top: clamp(14px, 2.2vw, 24px);
+  font: 700 13px / 1 var(--sans, system-ui, sans-serif);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--tds-bk-soft);
 }
 
 .tds-bk__status {
-  min-width: 10.5em;
+  min-width: 11em;
   text-align: center;
 }
 
 .tds-bk__btn {
   width: 46px;
   height: 46px;
-  border-radius: 50%;
+  border-radius: 999px;
   border: 2px solid var(--tds-bk-ink);
   background: var(--tds-bk-paper);
   color: var(--tds-bk-ink);
@@ -159,7 +173,7 @@
 }
 
 .tds-bk__btn:focus-visible {
-  outline: 2px solid var(--tds-bk-accent);
+  outline: 2.5px dashed var(--tds-bk-accent);
   outline-offset: 3px;
 }
 
@@ -169,79 +183,58 @@
   box-shadow: none;
 }
 
-/* ---- Page building blocks ---- */
+/* ---- Grunge Scrapbook Interior ---- */
 .tds-bkp {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
-  gap: calc(16 * var(--u));
-  padding: calc(40 * var(--u)) calc(40 * var(--u)) calc(48 * var(--u));
+  gap: calc(14 * var(--u));
+  padding: calc(38 * var(--u)) calc(38 * var(--u)) calc(42 * var(--u));
+  font-family: var(--book-font);
 }
 
-.tds-bkp__kicker {
-  display: flex;
-  justify-content: space-between;
-  padding-bottom: calc(10 * var(--u));
-  border-bottom: calc(1.8 * var(--u)) solid var(--tds-bk-ink);
-  font: 700 calc(10.5 * var(--u)) / 1 var(--tds-sans, system-ui, sans-serif);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--tds-bk-accent);
-}
-
-.tds-bkp__kicker span:last-child {
-  color: var(--tds-bk-soft);
-  letter-spacing: 0.16em;
+.tds-bkp * {
+  font-family: var(--book-font);
 }
 
 .tds-bkp__h {
   margin: 0;
-  font: 600 calc(38 * var(--u)) / 1.04 var(--tds-display, Georgia, serif);
-  letter-spacing: -0.02em;
+  font: 700 calc(38 * var(--u)) / 1.08 var(--book-font);
+  letter-spacing: -0.01em;
 }
 
 .tds-bkp__h--sm {
-  font-size: calc(30 * var(--u));
+  font-size: calc(31 * var(--u));
 }
 
 .tds-bkp__p {
   margin: 0;
-  font-size: calc(15.5 * var(--u));
-  line-height: 1.45;
+  font-size: calc(16.5 * var(--u));
+  line-height: 1.42;
   color: var(--tds-bk-soft);
 }
 
-.tds-bkp__no {
-  position: absolute;
-  bottom: calc(22 * var(--u));
-  font: 700 calc(10.5 * var(--u)) / 1 var(--tds-sans, system-ui, sans-serif);
-  letter-spacing: 0.24em;
-  color: var(--tds-bk-soft);
-}
-
-.tds-bk__face--front .tds-bkp__no {
-  right: calc(38 * var(--u));
-}
-
-.tds-bk__face--back .tds-bkp__no {
-  left: calc(38 * var(--u));
-}
-
-/* The two covers */
+/* ---- Grunge Composition / Doodle-Crew Cover ---- */
 .tds-bkp--cover {
   align-items: flex-start;
   justify-content: space-between;
-  background: linear-gradient(150deg, #c64b30, var(--tds-bk-cover) 58%, #95321e);
+  background-color: var(--tds-bk-cover);
+  background-image:
+    radial-gradient(rgba(255, 250, 240, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(255, 90, 38, 0.14) 1.5px, transparent 1.5px),
+    radial-gradient(circle at 80% 24%, rgba(255, 210, 63, 0.14), transparent 42%);
+  background-size: 16px 16px, 29px 29px, 100% 100%;
+  background-position: 0 0, 7px 11px, 0 0;
   color: var(--tds-bk-cover-ink);
 }
 
 .tds-bkp--cover::before {
   content: "";
   position: absolute;
-  inset: calc(16 * var(--u));
-  border: calc(2 * var(--u)) solid rgba(255, 246, 230, 0.56);
-  border-radius: calc(6 * var(--u));
+  inset: calc(14 * var(--u));
+  border: calc(2.2 * var(--u)) dashed rgba(255, 246, 230, 0.48);
+  border-radius: calc(8 * var(--u));
   pointer-events: none;
 }
 
@@ -250,51 +243,107 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(24 * var(--u));
-  width: calc(1.5 * var(--u));
-  background: rgba(255, 246, 230, 0.22);
+  left: 0;
+  width: calc(26 * var(--u));
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 210, 63, 0.28) 0 calc(8 * var(--u)),
+      transparent calc(8 * var(--u)) calc(18 * var(--u))
+    ),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.06) 80%, transparent);
+  border-right: calc(2 * var(--u)) solid rgba(255, 246, 230, 0.35);
   pointer-events: none;
 }
 
 .tds-bkp__cover-top {
-  font: 700 calc(11 * var(--u)) / 1 var(--tds-sans, system-ui, sans-serif);
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  padding: calc(7 * var(--u)) calc(11 * var(--u));
-  border: calc(1.5 * var(--u)) solid rgba(255, 246, 230, 0.55);
-  border-radius: 999px;
+  position: relative;
+  z-index: 2;
+  margin-left: calc(18 * var(--u));
+  padding: calc(7 * var(--u)) calc(14 * var(--u));
+  border: calc(2 * var(--u)) solid #181715;
+  border-radius: calc(4 * var(--u));
+  background: var(--marigold, #ffd23f);
+  color: #181715;
+  font-size: calc(15 * var(--u));
+  font-weight: 700;
+  transform: rotate(-2.5deg);
+  box-shadow: calc(3 * var(--u)) calc(3 * var(--u)) 0 #000000;
+}
+
+.tds-bkp__cover-title-box {
+  position: relative;
+  z-index: 2;
+  margin-left: calc(18 * var(--u));
+  padding: calc(16 * var(--u)) calc(22 * var(--u));
+  border: calc(2.5 * var(--u)) solid #181715;
+  border-radius: calc(10 * var(--u));
+  background: #fbf7ee;
+  color: #181715;
+  box-shadow: calc(5 * var(--u)) calc(5 * var(--u)) 0 var(--tds-bk-accent);
+  transform: rotate(1.2deg);
 }
 
 .tds-bkp__cover-title {
   margin: 0;
-  font: 700 calc(72 * var(--u)) / 0.94 var(--tds-display, Georgia, serif);
-  letter-spacing: -0.025em;
+  font: 700 calc(58 * var(--u)) / 0.94 var(--book-font);
+  letter-spacing: -0.02em;
 }
 
 .tds-bkp__cover-sub {
-  margin: calc(8 * var(--u)) 0 0;
-  font: italic calc(17 * var(--u)) / 1.25 var(--tds-display, Georgia, serif);
-  opacity: 0.92;
+  margin: calc(4 * var(--u)) 0 0;
+  font: 700 calc(18 * var(--u)) / 1.2 var(--book-font);
+  color: #b83712;
+}
+
+.tds-bkp__cover-doodles {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  margin-left: calc(14 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--u));
 }
 
 .tds-bkp__emblem {
-  align-self: center;
-  width: calc(136 * var(--u));
+  width: calc(122 * var(--u));
   aspect-ratio: 1;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: rgba(255, 246, 230, 0.12);
-  border: calc(2.5 * var(--u)) solid currentColor;
-  box-shadow: 0 0 0 calc(6 * var(--u)) var(--tds-bk-cover), 0 0 0 calc(8 * var(--u)) rgba(255, 246, 230, 0.65);
+  background: #fbf7ee;
+  color: #181715;
+  border: calc(2.5 * var(--u)) solid #181715;
+  box-shadow: calc(4 * var(--u)) calc(4 * var(--u)) 0 var(--marigold, #ffd23f);
+  transform: rotate(-4deg);
+}
+
+.tds-bkp__cover-sticker {
+  width: calc(46 * var(--u));
+  height: calc(46 * var(--u));
+  border-radius: 999px;
+  border: calc(2 * var(--u)) solid #181715;
+  background: var(--marigold, #ffd23f);
+  display: grid;
+  place-items: center;
+  box-shadow: calc(2.5 * var(--u)) calc(2.5 * var(--u)) 0 #000000;
+  transform: rotate(8deg);
+}
+
+.tds-bkp__cover-sticker--alt {
+  background: #fffdf8;
+  transform: rotate(-10deg);
 }
 
 .tds-bkp--cover .tds-bkp__cover-foot {
+  position: relative;
+  z-index: 2;
   align-self: stretch;
+  margin-left: calc(18 * var(--u));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font: 700 calc(11 * var(--u)) / 1 var(--tds-sans, system-ui, sans-serif);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  font-size: calc(14 * var(--u));
+  font-weight: 700;
 }

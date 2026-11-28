@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { DoodleGlyph, DoodleIcon, type DoodleKind } from "./doodle-marks";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 const hash = (n: number): number => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -133,12 +134,12 @@ type CrewMember = {
 };
 
 const REVERIE_CREW: CrewMember[] = [
-  { kind: "yeti", letter: 0, seat: "front", offset: -0.34, name: "Bruno", says: "Got a good memory? Put it inside." },
+  { kind: "yeti", letter: 0, seat: "front", offset: -0.34, name: "Bruno", says: "Drop a good story in Aarush's book!" },
   { kind: "bird", letter: 1, seat: "top", offset: 0.04, name: "Pip", says: "No boring answers allowed." },
-  { kind: "mushroom", letter: 2, seat: "front", offset: 0.08, scale: 0.94, name: "Morel", says: "Zero accounts. Just open and write." },
+  { kind: "mushroom", letter: 2, seat: "front", offset: 0.08, scale: 0.94, name: "Morel", says: "No logins. Just flip and write." },
   { kind: "kid", letter: 3, seat: "top", offset: -0.02, name: "Juno", says: "Best seat on the cover!" },
-  { kind: "ghost", letter: 5, seat: "behind", offset: 0, name: "Boo", says: "Shh… only the owner reads it." },
-  { kind: "cat", letter: 6, seat: "front", offset: 0.42, flip: true, name: "Patch", says: "Click Sign the book when ready." },
+  { kind: "ghost", letter: 5, seat: "behind", offset: 0, name: "Boo", says: "Shh… only Aarush reads these pages." },
+  { kind: "cat", letter: 6, seat: "front", offset: 0.42, flip: true, name: "Patch", says: "Tap Sign the slam book below!" },
 ];
 
 const HERO_DOODLES: DoodleKind[] = ["star", "heart", "plane", "sparkle", "spiral", "bolt", "flame", "sandwich"];
@@ -729,18 +730,22 @@ export function DoodleCrewHero() {
   );
 
   return (
-    <section
+    <main
       ref={rootRef}
-      className="dch"
+      className="dch dch--solo"
       data-play={play || reduced ? "1" : "0"}
       aria-labelledby="hero-title"
       onPointerMove={onPointerMove}
       onPointerDown={onPointerMove}
       onPointerLeave={onPointerLeave}
     >
+      <div className="dch__corner-tools">
+        <ThemeToggle />
+      </div>
+
       <div className="dch__inner">
         <div className="dch__badge-row">
-          <span className="dch__stamp">Personal slam book · Friends only</span>
+          <span className="dch__stamp">Aarush&apos;s slam book</span>
         </div>
 
         <div className="dcf-world dch__world" ref={worldRef}>
@@ -888,28 +893,28 @@ export function DoodleCrewHero() {
               )}
             </div>
           </div>
-          <p className="dch__hint">Click any character to say hi, or pop the drifting doodles.</p>
+          <p className="dch__hint">Tap a character to say hi, or pop the drifting doodles.</p>
         </div>
 
         <div className="dch__copy">
           <h1 id="hero-title" className="dch__headline">
-            Pass the book around. Keep the stories that stay.
+            Leave a page in Aarush&apos;s slam book.
           </h1>
           <p className="dch__lede">
-            A doodle-filled personal slam book for close friends. Open the cover when you are ready to write, answer four honest prompts, tape in a photo, and seal your page for the keeper.
+            Open the grunge scrapbook when you are ready to write, answer a few questions, tape in a photo, and seal your page for keeps.
           </p>
           <div className="dch__actions">
             <Link className="dcf-btn is-solid dch__cta" href="/sign">
               <DoodleIcon kind="plane" />
-              <span>Open &amp; sign the slam book</span>
+              <span>Sign the slam book</span>
             </Link>
-            <a className="dcf-btn is-outline" href="#prompts">
+            <Link className="dcf-btn is-outline" href="/owner/sign-in">
               <DoodleIcon kind="star" />
-              <span>See what is inside</span>
-            </a>
+              <span>Owner shelf</span>
+            </Link>
           </div>
         </div>
       </div>
-    </section>
+    </main>
   );
 }

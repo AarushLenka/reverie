@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { MascotMedallion } from "@/components/doodle/doodle-marks";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 type EntrySummary = {
   id: string;
@@ -181,29 +181,25 @@ export function OwnerDashboard({ email }: { email: string | null }) {
 
   return (
     <div className="rev-page owner-shell">
-      <header className="rev-nav">
-        <div className="rev-nav__inner">
-          <Link className="rev-brand" href="/" aria-label="Reverie home">
-            <span className="rev-brand__medallion">
-              <MascotMedallion size={28} />
-            </span>
-            <span className="rev-brand__name">Reverie</span>
-          </Link>
-          <div className="owner-header__actions">
-            <span className="owner-email-pill">{email || "Book keeper"}</span>
-            <Button variant="outline" onClick={signOut} disabled={busy}>
-              Sign out
-            </Button>
-          </div>
+      <div className="rev-float-tools">
+        <Link className="dcf-btn is-outline rev-float-btn" href="/">
+          ← Back
+        </Link>
+        <div className="owner-header__actions">
+          <span className="owner-email-pill">{email || "Aarush"}</span>
+          <ThemeToggle />
+          <Button variant="outline" onClick={signOut} disabled={busy}>
+            Sign out
+          </Button>
         </div>
-      </header>
+      </div>
 
       <main className="owner-content" aria-labelledby="owner-title">
         <div className="owner-heading-row">
           <div>
             <span className="rev-kicker">Your private shelf</span>
             <h1 id="owner-title">The pages they left.</h1>
-            <p className="owner-lede">A quiet place for the stories and keepsakes your friends wrote for you.</p>
+            <p className="owner-lede">A quiet place for the stories and keepsakes left in Reverie.</p>
           </div>
           <div className="owner-heading-actions">
             <Button variant="outline" onClick={copyInviteLink}>
@@ -364,15 +360,6 @@ export function OwnerDashboard({ email }: { email: string | null }) {
           </section>
         </div>
       </main>
-
-      <footer className="rev-footer">
-        <div className="rev-footer__inner">
-          <Link href="/" className="dcf-link">
-            <span>Back to Reverie</span>
-          </Link>
-          <span className="owner-footer-note">Only you can read these pages.</span>
-        </div>
-      </footer>
     </div>
   );
 }

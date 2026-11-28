@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "r
 import Link from "next/link";
 import { PageFlipBook, type BookLeaf } from "@/components/tds/page-flip-book/PageFlipBook";
 import { DoodleIcon, MascotMedallion, type DoodleKind } from "@/components/doodle/doodle-marks";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import {
   DEFAULT_WELCOME,
   emptyGuestEntry,
@@ -79,49 +80,32 @@ function errorMessage(payload: unknown, fallback: string) {
   return fallback;
 }
 
-function BookPage({
-  kicker,
-  no,
-  children,
-}: {
-  kicker: [string, string];
-  no: string;
-  children: ReactNode;
-}) {
+function ScrapPage({ children }: { children: ReactNode }) {
   return (
     <div className="tds-bkp">
-      <div className="tds-bkp__kicker">
-        <span>{kicker[0]}</span>
-        <span>{kicker[1]}</span>
-      </div>
+      <span className="scrap-tape scrap-tape--tl" aria-hidden="true" />
+      <span className="scrap-tape scrap-tape--br" aria-hidden="true" />
       {children}
-      <span className="tds-bkp__no" aria-hidden="true">
-        {no}
-      </span>
     </div>
   );
 }
 
-function LeftContextPage({
-  chapter,
-  no,
+function LeftDoodleNote({
   doodle,
   heading,
   hint,
   onPrev,
 }: {
-  chapter: string;
-  no: string;
   doodle: DoodleKind;
   heading: string;
   hint: string;
   onPrev: () => void;
 }) {
   return (
-    <BookPage kicker={[chapter, `Page ${no}`]} no={no}>
+    <ScrapPage>
       <div className="tds-bkp__aside">
         <div className="tds-bkp__sticker" aria-hidden="true">
-          <DoodleIcon kind={doodle} size={36} />
+          <DoodleIcon kind={doodle} size={34} />
         </div>
         <h3 className="tds-bkp__h tds-bkp__h--sm">{heading}</h3>
         <p className="tds-bkp__p">{hint}</p>
@@ -132,11 +116,11 @@ function LeftContextPage({
         </div>
         <div className="tds-bkp__page-nav" data-no-flip>
           <button type="button" className="tds-bkp__mini-btn" onClick={onPrev}>
-            ← Previous
+            ← Back
           </button>
         </div>
       </div>
-    </BookPage>
+    </ScrapPage>
   );
 }
 
@@ -168,7 +152,6 @@ function PromptPageContent({
 
   return (
     <div className="tds-bkp__form-zone" data-no-flip>
-      <p className="tds-bkp__prompt-tag">{question.required ? "Required prompt" : "Optional note"}</p>
       <h2 className="tds-bkp__h tds-bkp__h--sm">{question.label}</h2>
       <p id={descriptionId} className="tds-bkp__p">
         {question.description}
@@ -176,7 +159,7 @@ function PromptPageContent({
 
       <label className="tds-bkp__label" htmlFor={id}>
         <span>{question.key === "name" ? "Your name" : "Your answer"}</span>
-        <span>{question.required ? "Required" : "Optional"}</span>
+        {!question.required ? <span>optional</span> : null}
       </label>
 
       {question.kind === "short" ? (
@@ -234,8 +217,7 @@ function PromptPageContent({
           <span />
         )}
         <button type="button" className="tds-bkp__next-btn" onClick={onNext} disabled={disabled}>
-          <span>Continue</span>
-          <span aria-hidden="true">→</span>
+          <span>Next →</span>
         </button>
       </div>
     </div>
@@ -320,8 +302,8 @@ export function GuestEntry() {
     const max = field === "name" ? 100 : 2000;
     const message = !raw.trim()
       ? field === "name"
-        ? "Tell me your name."
-        : "A little answer here, please."
+        ? "Tell Aarush your name."
+        : "Leave a little answer here before flipping."
       : raw.length > max
         ? `Use ${max.toLocaleString()} characters or fewer.`
         : "";
@@ -388,14 +370,14 @@ export function GuestEntry() {
   async function submitEntry() {
     if (status === "submitting" || status === "success") return;
     const nextErrors: Record<string, string> = {};
-    if (!entry.name.trim()) nextErrors.name = "Tell me your name.";
-    if (!entry.answers.how_we_met.trim()) nextErrors.how_we_met = "A little answer here, please.";
-    if (!entry.answers.favourite_memory.trim()) nextErrors.favourite_memory = "A little answer here, please.";
+    if (!entry.name.trim()) nextErrors.name = "Tell Aarush your name.";
+    if (!entry.answers.how_we_met.trim()) nextErrors.how_we_met = "Leave a little answer here.";
+    if (!entry.answers.favourite_memory.trim()) nextErrors.favourite_memory = "Leave a little answer here.";
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length) {
       setStatus("error");
-      setStatusMessage("Complete the required prompts before sealing your page.");
+      setStatusMessage("Fill in the blank pages before sealing yours.");
       const firstMissing = nextErrors.name ? 1 : nextErrors.how_we_met ? 2 : 3;
       setSpread(firstMissing);
       return;
@@ -404,8 +386,8 @@ export function GuestEntry() {
       setStatus("error");
       setStatusMessage(
         settings?.available
-          ? "The book is taking a little pause from new pages."
-          : "Reverie is not connected to its private book yet. Your answers stay safe in this tab.",
+          ? "The slam book is paused for new pages right now."
+          : "Reverie is not connected to its private cloud book yet. Your draft stays safe in this tab.",
       );
       return;
     }
@@ -466,7 +448,7 @@ export function GuestEntry() {
       }
 
       setStatus("success");
-      setStatusMessage("Your page has been saved privately for the owner.");
+      setStatusMessage("Your page has been sealed privately for Aarush.");
       attemptRef.current = null;
       setPhoto(null);
     } catch (error) {
@@ -480,47 +462,52 @@ export function GuestEntry() {
   const welcomeCopy = settings?.welcome_text || DEFAULT_WELCOME;
 
   const formatBookStatus = (s: number) => {
-    if (s === 0) return "Cover · Click or drag to open";
-    if (s === 1) return "Spread 1 of 6 · Your name";
-    if (s === 2) return "Spread 2 of 6 · How we met";
-    if (s === 3) return "Spread 3 of 6 · Favourite memory";
-    if (s === 4) return "Spread 4 of 6 · Unsaid note";
-    if (s === 5) return "Spread 5 of 6 · Keepsake photo";
-    if (s === 6) return "Spread 6 of 6 · Review & seal";
-    return "Back cover";
+    if (s === 0) return "Cover · Click or drag";
+    if (s === 7) return "Back cover";
+    return `Spread ${s} of 6`;
   };
 
   const leaves: BookLeaf[] = [
     {
       front: (
         <div className="tds-bkp tds-bkp--cover">
-          <span className="tds-bkp__cover-top">A book made of us</span>
-          <div>
-            <h2 className="tds-bkp__cover-title">Reverie</h2>
-            <p className="tds-bkp__cover-sub">Little things worth remembering</p>
+          <span className="scrap-tape scrap-tape--cover-tl" aria-hidden="true" />
+          <span className="scrap-tape scrap-tape--cover-br" aria-hidden="true" />
+          <span className="tds-bkp__cover-top">Aarush&apos;s slam book</span>
+          <div className="tds-bkp__cover-title-box">
+            <h2 className="tds-bkp__cover-title">REVERIE</h2>
+            <p className="tds-bkp__cover-sub">doodles, stories &amp; keepsakes</p>
           </div>
-          <span className="tds-bkp__emblem" aria-hidden="true">
-            <MascotMedallion size={56} />
-          </span>
+          <div className="tds-bkp__cover-doodles">
+            <span className="tds-bkp__cover-sticker" aria-hidden="true">
+              <DoodleIcon kind="bolt" size={24} />
+            </span>
+            <span className="tds-bkp__emblem" aria-hidden="true">
+              <MascotMedallion size={56} />
+            </span>
+            <span className="tds-bkp__cover-sticker tds-bkp__cover-sticker--alt" aria-hidden="true">
+              <DoodleIcon kind="heart" size={22} />
+            </span>
+          </div>
           <div className="tds-bkp__cover-foot">
-            <span>Personal slam book</span>
+            <span>Tap or drag page</span>
             <button type="button" className="tds-bkp__cover-open" onClick={() => setSpread(1)}>
-              Open the book →
+              Open me →
             </button>
           </div>
         </div>
       ),
       back: (
-        <BookPage kicker={["Inside cover", "Welcome"]} no="01">
+        <ScrapPage>
           <div className="tds-bkp__aside">
             <div className="tds-bkp__sticker" aria-hidden="true">
               <MascotMedallion size={34} />
             </div>
-            <h3 className="tds-bkp__h tds-bkp__h--sm">A page just for you.</h3>
+            <h3 className="tds-bkp__h tds-bkp__h--sm">Hey there,</h3>
             <p className="tds-bkp__p">{welcomeCopy}</p>
             <div className="tds-bkp__nameplate">
-              <span>Writing as</span>
-              <strong>{entry.name.trim() || "A close friend"}</strong>
+              <span>Signing as</span>
+              <strong>{entry.name.trim() || "Your name goes here"}</strong>
             </div>
             <div className="tds-bkp__page-nav" data-no-flip>
               <button type="button" className="tds-bkp__mini-btn" onClick={() => prevFrom(1)}>
@@ -528,12 +515,12 @@ export function GuestEntry() {
               </button>
             </div>
           </div>
-        </BookPage>
+        </ScrapPage>
       ),
     },
     {
       front: (
-        <BookPage kicker={["Prompt 01", "About you"]} no="02">
+        <ScrapPage>
           <PromptPageContent
             question={questions[0]}
             value={entry.name}
@@ -543,22 +530,20 @@ export function GuestEntry() {
             onChange={(value) => updateEntry("name", value)}
             onNext={() => nextFrom(1)}
           />
-        </BookPage>
+        </ScrapPage>
       ),
       back: (
-        <LeftContextPage
-          chapter="Prompt 02"
-          no="03"
+        <LeftDoodleNote
           doodle="plane"
-          heading="Where it began."
-          hint="First day of school, a late train, a mutual friend. Put down the origin story."
+          heading="Where it all started."
+          hint="Five years ago, last week, or by pure accident. Write the origin story."
           onPrev={() => prevFrom(2)}
         />
       ),
     },
     {
       front: (
-        <BookPage kicker={["Prompt 02", "Origin story"]} no="04">
+        <ScrapPage>
           <PromptPageContent
             question={questions[1]}
             value={entry.answers.how_we_met}
@@ -568,22 +553,20 @@ export function GuestEntry() {
             onChange={(value) => updateEntry("how_we_met", value)}
             onNext={() => nextFrom(2)}
           />
-        </BookPage>
+        </ScrapPage>
       ),
       back: (
-        <LeftContextPage
-          chapter="Prompt 03"
-          no="05"
+        <LeftDoodleNote
           doodle="star"
-          heading="One to keep."
-          hint="A road trip, an inside joke, or an ordinary afternoon that somehow stuck."
+          heading="One for the vault."
+          hint="Late-night snacks, chaotic trips, inside jokes. The small details age best."
           onPrev={() => prevFrom(3)}
         />
       ),
     },
     {
       front: (
-        <BookPage kicker={["Prompt 03", "Memory"]} no="06">
+        <ScrapPage>
           <PromptPageContent
             question={questions[2]}
             value={entry.answers.favourite_memory}
@@ -593,22 +576,20 @@ export function GuestEntry() {
             onChange={(value) => updateEntry("favourite_memory", value)}
             onNext={() => nextFrom(3)}
           />
-        </BookPage>
+        </ScrapPage>
       ),
       back: (
-        <LeftContextPage
-          chapter="Prompt 04"
-          no="07"
+        <LeftDoodleNote
           doodle="sparkle"
-          heading="Margin notes."
-          hint="This one is completely optional. Leave a wish, a roast, or flip right on."
+          heading="Margin doodles."
+          hint="Zero pressure on this one. Leave a note, a roast, or flip straight ahead."
           onPrev={() => prevFrom(4)}
         />
       ),
     },
     {
       front: (
-        <BookPage kicker={["Prompt 04", "Optional"]} no="08">
+        <ScrapPage>
           <PromptPageContent
             question={questions[3]}
             value={entry.answers.unsaid_note}
@@ -618,10 +599,10 @@ export function GuestEntry() {
             onChange={(value) => updateEntry("unsaid_note", value)}
             onNext={() => nextFrom(4)}
           />
-        </BookPage>
+        </ScrapPage>
       ),
       back: (
-        <BookPage kicker={["Keepsake", "Polaroid"]} no="09">
+        <ScrapPage>
           <div className="tds-bkp__aside">
             <div className={`tds-bkp__polaroid${photoPreview ? " has-photo" : ""}`}>
               <span className="tds-bkp__tape" aria-hidden="true" />
@@ -630,31 +611,30 @@ export function GuestEntry() {
               ) : (
                 <div className="tds-bkp__polaroid-empty">
                   <DoodleIcon kind="heart" size={28} />
-                  <span>One photo lands here</span>
+                  <span>Tape a photo here</span>
                 </div>
               )}
-              <p>{photo ? `${Math.ceil(photo.size / 1024)} KB · ready` : "Optional keepsake"}</p>
+              <p>{photo ? `${Math.ceil(photo.size / 1024)} KB · ready` : "optional Polaroid"}</p>
             </div>
             <div className="tds-bkp__page-nav" data-no-flip>
               <button type="button" className="tds-bkp__mini-btn" onClick={() => prevFrom(5)}>
-                ← Previous
+                ← Back
               </button>
             </div>
           </div>
-        </BookPage>
+        </ScrapPage>
       ),
     },
     {
       front: (
-        <BookPage kicker={["Keepsake", "Optional photo"]} no="10">
+        <ScrapPage>
           <div className="tds-bkp__form-zone" data-no-flip>
-            <p className="tds-bkp__prompt-tag">Optional</p>
             <h2 className="tds-bkp__h tds-bkp__h--sm">Add one photo together.</h2>
-            <p className="tds-bkp__p">JPEG, PNG, or WebP. Reverie resizes it neatly in your tab before upload (2 MB max).</p>
+            <p className="tds-bkp__p">JPEG, PNG, or WebP. Resized neatly in your tab before saving (2 MB max).</p>
 
             <label className="tds-bkp__label" htmlFor="desk-entry-photo">
-              <span>Choose a photo</span>
-              <span>Optional</span>
+              <span>Pick an image</span>
+              <span>optional</span>
             </label>
             <input
               ref={desktopFileInputRef}
@@ -674,25 +654,24 @@ export function GuestEntry() {
               <div className="tds-bkp__photo-actions">
                 <span>{photo.name}</span>
                 <button type="button" className="tds-bkp__mini-btn" onClick={clearPhoto} disabled={status === "submitting" || status === "success"}>
-                  Remove photo
+                  Remove
                 </button>
               </div>
             ) : (
-              <p className="tds-bkp__p">Your photo stays only in this browser tab until you seal your page.</p>
+              <p className="tds-bkp__p">Stays right in this tab until you seal your page.</p>
             )}
 
             <div className="tds-bkp__actions">
               <span />
               <button type="button" className="tds-bkp__next-btn" onClick={() => nextFrom(5)} disabled={status === "submitting"}>
-                <span>Review page</span>
-                <span aria-hidden="true">→</span>
+                <span>Review page →</span>
               </button>
             </div>
           </div>
-        </BookPage>
+        </ScrapPage>
       ),
       back: (
-        <BookPage kicker={["One last look", "Summary"]} no="11">
+        <ScrapPage>
           <div className="tds-bkp__form-zone tds-bkp__review-wrap" data-no-flip>
             <h3 className="tds-bkp__h tds-bkp__h--sm">Your page, as kept.</h3>
             <dl className="tds-bkp__review">
@@ -750,26 +729,25 @@ export function GuestEntry() {
               </button>
             </div>
           </div>
-        </BookPage>
+        </ScrapPage>
       ),
     },
     {
       front: (
-        <BookPage kicker={["Seal & send", "Final page"]} no="12">
+        <ScrapPage>
           <div className="tds-bkp__form-zone tds-bkp__seal" data-no-flip>
             {status === "success" ? (
               <>
-                <p className="tds-bkp__prompt-tag">Kept in the book</p>
                 <h2 className="tds-bkp__h tds-bkp__h--sm">Thank you, {entry.name.trim() || "friend"}.</h2>
                 <div className="receipt-stamp" aria-hidden="true">
                   SAVED
                   <br />
                   WITH CARE
                 </div>
-                <p className="tds-bkp__p">Your page and photo are tucked safely away. Only the owner of Reverie can read them.</p>
+                <p className="tds-bkp__p">Your page and photo are tucked away safely. Only Aarush can open and read them.</p>
                 <div className="tds-bkp__actions">
                   <Link className="tds-bkp__mini-btn" href="/">
-                    Back to Reverie
+                    Back home
                   </Link>
                   <button type="button" className="tds-bkp__next-btn" onClick={() => setSpread(7)}>
                     Close book →
@@ -778,14 +756,11 @@ export function GuestEntry() {
               </>
             ) : (
               <>
-                <p className="tds-bkp__prompt-tag">Ready to send</p>
-                <h2 className="tds-bkp__h tds-bkp__h--sm">Seal this page for the keeper.</h2>
-                <p className="tds-bkp__p">
-                  Once sent, your page goes straight to the owner’s private shelf. Nothing is ever shown publicly.
-                </p>
+                <h2 className="tds-bkp__h tds-bkp__h--sm">Seal it for Aarush.</h2>
+                <p className="tds-bkp__p">Once sent, your page goes straight to Aarush&apos;s private shelf. Nothing is ever shown publicly.</p>
                 {Object.keys(errors).length > 0 ? (
                   <p className="tds-bkp__err" role="alert">
-                    A required prompt still needs an answer. Click Edit on the left page to fill it in.
+                    A couple of pages are still blank. Click Edit on the left page to finish them.
                   </p>
                 ) : null}
                 {!settings?.available ? (
@@ -793,16 +768,11 @@ export function GuestEntry() {
                     Private cloud storage is not connected yet, so Send is paused. Your draft remains safe in this tab.
                   </p>
                 ) : !settings.submissions_open ? (
-                  <p className="tds-bkp__notice">The owner has paused new pages for now.</p>
+                  <p className="tds-bkp__notice">New pages are paused for now.</p>
                 ) : null}
                 <div className="tds-bkp__actions">
                   <span />
-                  <button
-                    type="button"
-                    className="tds-bkp__send-btn"
-                    onClick={() => void submitEntry()}
-                    disabled={!canSubmit}
-                  >
+                  <button type="button" className="tds-bkp__send-btn" onClick={() => void submitEntry()} disabled={!canSubmit}>
                     <DoodleIcon kind="heart" size={18} />
                     <span>{status === "submitting" ? "Saving page…" : "Send my page"}</span>
                   </button>
@@ -810,14 +780,15 @@ export function GuestEntry() {
               </>
             )}
           </div>
-        </BookPage>
+        </ScrapPage>
       ),
       back: (
         <div className="tds-bkp tds-bkp--cover">
+          <span className="scrap-tape scrap-tape--cover-tl" aria-hidden="true" />
           <span className="tds-bkp__cover-top">Reverie</span>
-          <div>
+          <div className="tds-bkp__cover-title-box">
             <h2 className="tds-bkp__cover-title">Until next time.</h2>
-            <p className="tds-bkp__cover-sub">Made for stories that stay.</p>
+            <p className="tds-bkp__cover-sub">Aarush&apos;s slam book</p>
           </div>
           <span className="tds-bkp__emblem" aria-hidden="true">
             <MascotMedallion size={52} />
@@ -839,10 +810,12 @@ export function GuestEntry() {
     if (spread === 0) {
       return (
         <div className="mob-book__cover">
-          <span className="tds-bkp__cover-top">A book made of us</span>
-          <div>
-            <h2 className="mob-book__cover-title">Reverie</h2>
-            <p className="tds-bkp__cover-sub">Little things worth remembering</p>
+          <span className="scrap-tape scrap-tape--cover-tl" aria-hidden="true" />
+          <span className="scrap-tape scrap-tape--cover-br" aria-hidden="true" />
+          <span className="tds-bkp__cover-top">Aarush&apos;s slam book</span>
+          <div className="tds-bkp__cover-title-box">
+            <h2 className="mob-book__cover-title">REVERIE</h2>
+            <p className="tds-bkp__cover-sub">doodles, stories &amp; keepsakes</p>
           </div>
           <span className="mob-book__emblem" aria-hidden="true">
             <MascotMedallion size={52} />
@@ -859,10 +832,8 @@ export function GuestEntry() {
       const val = spread === 1 ? entry.name : entry.answers[q.key as AnswerKey];
       return (
         <div className="mob-book__sheet">
-          <div className="mob-book__head">
-            <span>Prompt 0{spread}</span>
-            <span>Page 0{spread} of 06</span>
-          </div>
+          <span className="scrap-tape scrap-tape--tl" aria-hidden="true" />
+          <span className="scrap-tape scrap-tape--br" aria-hidden="true" />
           {spread === 1 ? <p className="mob-book__welcome">{welcomeCopy}</p> : null}
           <PromptPageContent
             question={q}
@@ -882,15 +853,12 @@ export function GuestEntry() {
     if (spread === 5) {
       return (
         <div className="mob-book__sheet">
-          <div className="mob-book__head">
-            <span>Keepsake</span>
-            <span>Page 05 of 06</span>
-          </div>
+          <span className="scrap-tape scrap-tape--tl" aria-hidden="true" />
           <h2 className="mob-book__h">Add one photo together.</h2>
-          <p className="mob-book__p">Optional. JPEG, PNG, or WebP resized in your browser to 2 MB max.</p>
+          <p className="mob-book__p">Optional. JPEG, PNG, or WebP resized in your browser (2 MB max).</p>
           <label className="tds-bkp__label" htmlFor="mob-entry-photo">
-            <span>Choose a photo</span>
-            <span>Optional</span>
+            <span>Pick an image</span>
+            <span>optional</span>
           </label>
           <input
             ref={mobileFileInputRef}
@@ -901,14 +869,20 @@ export function GuestEntry() {
             accept={IMAGE_TYPES.join(",")}
             onChange={onPhotoChange}
           />
-          {photoError ? <p className="tds-bkp__err" role="alert">{photoError}</p> : null}
+          {photoError ? (
+            <p className="tds-bkp__err" role="alert">
+              {photoError}
+            </p>
+          ) : null}
           {photoPreview ? (
             <div className="mob-book__photo">
               <img src={photoPreview} alt="Preview of your selected photo" />
               <div>
-                <span>{photo?.name} ({Math.ceil((photo?.size ?? 0) / 1024)} KB)</span>
+                <span>
+                  {photo?.name} ({Math.ceil((photo?.size ?? 0) / 1024)} KB)
+                </span>
                 <button type="button" className="tds-bkp__mini-btn" onClick={clearPhoto} disabled={status === "submitting" || status === "success"}>
-                  Remove photo
+                  Remove
                 </button>
               </div>
             </div>
@@ -928,10 +902,7 @@ export function GuestEntry() {
     if (spread === 6) {
       return (
         <div className="mob-book__sheet">
-          <div className="mob-book__head">
-            <span>Final page</span>
-            <span>Page 06 of 06</span>
-          </div>
+          <span className="scrap-tape scrap-tape--tl" aria-hidden="true" />
           {status === "success" ? (
             <div className="mob-book__done">
               <h2 className="mob-book__h">Thank you, {entry.name.trim() || "friend"}.</h2>
@@ -940,9 +911,9 @@ export function GuestEntry() {
                 <br />
                 WITH CARE
               </div>
-              <p className="mob-book__p">Your page is tucked safely away for the owner.</p>
+              <p className="mob-book__p">Your page is tucked safely away for Aarush.</p>
               <Link className="dcf-btn is-solid" href="/">
-                Back to Reverie
+                Back home
               </Link>
             </div>
           ) : (
@@ -950,25 +921,35 @@ export function GuestEntry() {
               <h2 className="mob-book__h">Review &amp; seal your page.</h2>
               <dl className="tds-bkp__review">
                 <div>
-                  <dt>Name <button type="button" onClick={() => setSpread(1)}>Edit</button></dt>
+                  <dt>
+                    Name <button type="button" onClick={() => setSpread(1)}>Edit</button>
+                  </dt>
                   <dd>{entry.name || "Not filled in yet"}</dd>
                 </div>
                 <div>
-                  <dt>How you met <button type="button" onClick={() => setSpread(2)}>Edit</button></dt>
+                  <dt>
+                    How you met <button type="button" onClick={() => setSpread(2)}>Edit</button>
+                  </dt>
                   <dd>{entry.answers.how_we_met || "Not filled in yet"}</dd>
                 </div>
                 <div>
-                  <dt>Favourite memory <button type="button" onClick={() => setSpread(3)}>Edit</button></dt>
+                  <dt>
+                    Favourite memory <button type="button" onClick={() => setSpread(3)}>Edit</button>
+                  </dt>
                   <dd>{entry.answers.favourite_memory || "Not filled in yet"}</dd>
                 </div>
                 {entry.answers.unsaid_note.trim() ? (
                   <div>
-                    <dt>Anything left unsaid <button type="button" onClick={() => setSpread(4)}>Edit</button></dt>
+                    <dt>
+                      Anything left unsaid <button type="button" onClick={() => setSpread(4)}>Edit</button>
+                    </dt>
                     <dd>{entry.answers.unsaid_note}</dd>
                   </div>
                 ) : null}
                 <div>
-                  <dt>Photo <button type="button" onClick={() => setSpread(5)}>Edit</button></dt>
+                  <dt>
+                    Photo <button type="button" onClick={() => setSpread(5)}>Edit</button>
+                  </dt>
                   <dd>{photo ? "One photo selected" : "No photo added"}</dd>
                 </div>
               </dl>
@@ -990,7 +971,10 @@ export function GuestEntry() {
     return (
       <div className="mob-book__cover">
         <span className="tds-bkp__cover-top">Reverie</span>
-        <h2 className="mob-book__cover-title">Until next time.</h2>
+        <div className="tds-bkp__cover-title-box">
+          <h2 className="mob-book__cover-title">Until next time.</h2>
+          <p className="tds-bkp__cover-sub">Aarush&apos;s slam book</p>
+        </div>
         <button type="button" className="dcf-btn rev-btn-sunny" onClick={() => setSpread(6)}>
           ← Open again
         </button>
@@ -1000,34 +984,22 @@ export function GuestEntry() {
 
   return (
     <div className="rev-page rev-sign-page">
-      <header className="rev-nav">
-        <div className="rev-nav__inner">
-          <Link className="rev-brand" href="/" aria-label="Reverie home">
-            <span className="rev-brand__medallion">
-              <MascotMedallion size={28} />
-            </span>
-            <span className="rev-brand__name">Reverie</span>
-          </Link>
-
-          <div className="rev-sign-nav-right">
-            {filledCount > 0 && status !== "success" ? (
-              <button type="button" className="draft-reset" onClick={startFresh} disabled={status === "submitting"}>
-                Start a fresh page
-              </button>
-            ) : null}
-            <Link className="dcf-btn is-outline rev-nav__back" href="/">
-              ← Back to home
-            </Link>
-          </div>
+      <div className="rev-float-tools">
+        <Link className="dcf-btn is-outline rev-float-btn" href="/">
+          ← Back
+        </Link>
+        <div className="rev-float-right">
+          {filledCount > 0 && status !== "success" ? (
+            <button type="button" className="draft-reset" onClick={startFresh} disabled={status === "submitting"}>
+              Start fresh
+            </button>
+          ) : null}
+          <ThemeToggle />
         </div>
-      </header>
+      </div>
 
       <main className="rev-sign-main">
-        <div className="rev-sign-intro">
-          <span className="rev-kicker">Your slam book page</span>
-          <h1 className="rev-sign-title">Open the cover &amp; leave a story.</h1>
-          <p className="rev-sign-sub">{welcomeCopy}</p>
-        </div>
+        <h1 className="sr-only">Sign Aarush&apos;s slam book</h1>
 
         <div className="guest-status" aria-live="polite">
           {settings && !settings.available ? (
@@ -1036,7 +1008,7 @@ export function GuestEntry() {
             </p>
           ) : null}
           {settings?.available && !settings.submissions_open ? (
-            <p className="notice notice--quiet">The owner has paused new submissions for now.</p>
+            <p className="notice notice--quiet">New pages are paused for now.</p>
           ) : null}
           {statusMessage ? (
             <p className={`notice${status === "error" ? " notice--error" : " notice--success"}`} role={status === "error" ? "alert" : "status"}>
@@ -1045,13 +1017,13 @@ export function GuestEntry() {
           ) : null}
         </div>
 
-        <section className="rev-book-desk" aria-label="Interactive 3D slam book">
+        <section className="rev-book-desk" aria-label="Interactive grunge slam book">
           {isMobile ? (
             <div className="mob-book">{renderMobilePage()}</div>
           ) : (
             <PageFlipBook
               leaves={leaves}
-              label="Reverie interactive slam book"
+              label="Reverie grunge slam book"
               spread={spread}
               onSpreadChange={setSpread}
               formatStatus={formatBookStatus}
@@ -1060,7 +1032,7 @@ export function GuestEntry() {
         </section>
 
         <p className="draft-note">
-          Unfinished answers stay only in this browser tab until you send. Drag a page edge, click the margins, or use arrow keys to turn leaves.
+          Unfinished answers stay only in this browser tab until you send.
         </p>
       </main>
     </div>

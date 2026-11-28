@@ -3,13 +3,27 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Reverie · A doodle slam book between friends",
-  description: "A personal slam book passed between friends. Leave a story, tape in a photo, and seal a page for keeps.",
+  title: "Reverie · Aarush's slam book",
+  description: "Aarush's personal doodle slam book. Open the cover, write a memory, tape in a photo, and seal your page.",
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("reverie-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){}})();`;
+
+function adobeFontsKitUrl() {
+  const raw = (process.env.NEXT_PUBLIC_ADOBE_FONTS_KIT_ID || process.env.ADOBE_FONTS_KIT_ID || "").trim();
+  if (!/^[a-zA-Z0-9]{4,24}$/.test(raw)) return null;
+  return `https://use.typekit.net/${raw}.css`;
+}
+
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  const kitUrl = adobeFontsKitUrl();
+
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        {kitUrl ? <link rel="stylesheet" href={kitUrl} /> : null}
+      </head>
       <body>{children}</body>
     </html>
   );
