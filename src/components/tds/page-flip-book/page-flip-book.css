@@ -1,29 +1,38 @@
-/* Grunge Doodle-Crew 3D Scrapbook. Uses --tds-bk-* and --book-font variables. */
+/* Grunge Doodle-Crew 3D Spiral Scrapbook.
+ * Uses --tds-bk-* and --book-font variables.
+ */
 .tds-bk {
   --tds-bk-paper: var(--paper-light, #fffdf8);
   --tds-bk-paper-left: var(--paper-warm, #f2e8d4);
+  --tds-bk-kraft: #e5d1b0;
+  --tds-bk-kraft-ink: #181715;
   --tds-bk-ink: var(--ink, #181715);
   --tds-bk-soft: var(--ink-soft, #544d43);
   --tds-bk-accent: var(--accent, #ff5a26);
   --tds-bk-cover: #201e1b;
   --tds-bk-cover-ink: #fbf7ee;
-  width: min(100%, 1080px, calc((100svh - 175px) * 10 / 7));
+  width: min(100%, 1020px, calc((100svh - 190px) * 10 / 7));
   margin-inline: auto;
+  padding-inline: 28px;
+  padding-top: 18px;
   container-type: inline-size;
+  --u: calc(100cqw / 1000);
   outline: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
 [data-theme="dark"] .tds-bk {
+  --tds-bk-kraft: #28231d;
+  --tds-bk-kraft-ink: #f4f1ea;
   --tds-bk-cover: #151519;
   --tds-bk-cover-ink: #f4f1ea;
 }
 
 .tds-bk:focus-visible .tds-bk__stage {
   outline: 2.5px dashed var(--tds-bk-accent);
-  outline-offset: 10px;
-  border-radius: 10px;
+  outline-offset: 16px;
+  border-radius: 12px;
 }
 
 .tds-bk__stage {
@@ -50,14 +59,59 @@
   position: absolute;
   left: 3%;
   right: 3%;
-  bottom: -3%;
-  height: 7%;
-  background: radial-gradient(closest-side, rgba(16, 14, 10, 0.44), transparent);
-  filter: blur(8px);
-  transform: translateZ(-2px);
+  bottom: -4%;
+  height: 8%;
+  background: radial-gradient(closest-side, rgba(16, 14, 10, 0.45), transparent);
+  filter: blur(10px);
+  transform: translateZ(-4px);
   pointer-events: none;
 }
 
+/* ---- 3D Wire-O Spiral Binding along the center spine ---- */
+.tds-bk__spiral {
+  position: absolute;
+  left: 50%;
+  top: 4.2%;
+  bottom: 4.2%;
+  width: calc(40 * var(--u));
+  transform: translateX(-50%) translateZ(7.5px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 40;
+}
+
+.tds-bk__coil {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: calc(12 * var(--u));
+  border-radius: 999px;
+  border: calc(2 * var(--u)) solid #181715;
+  background: linear-gradient(
+    180deg,
+    #88827a 0%,
+    #f6f2eb 28%,
+    #b7afa4 56%,
+    #4c4741 100%
+  );
+  box-shadow: 0 calc(2.5 * var(--u)) 0 rgba(0, 0, 0, 0.28);
+}
+
+[data-theme="dark"] .tds-bk__coil {
+  border-color: #0b0b0e;
+  background: linear-gradient(
+    180deg,
+    #b8b1a7 0%,
+    #fffdf8 28%,
+    #847d74 62%,
+    #2f2c28 100%
+  );
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.55);
+}
+
+/* ---- Leaf & Faces ---- */
 .tds-bk__leaf {
   --tds-bk-s: 0;
   position: absolute;
@@ -73,67 +127,187 @@
   --u: calc(100cqw / 1000);
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  background-color: var(--tds-bk-paper);
-  background-image:
-    radial-gradient(rgba(24, 23, 21, 0.08) 0.8px, transparent 0.8px),
-    radial-gradient(rgba(24, 23, 21, 0.05) 0.6px, transparent 0.6px);
-  background-size: 18px 18px, 11px 11px;
-  background-position: 0 0, 5px 7px;
+  overflow: visible;
+  background: transparent;
   color: var(--tds-bk-ink);
-  font: 400 calc(17 * var(--u)) / 1.4 var(--book-font);
+  font: 500 calc(19 * var(--u)) / 1.32 var(--book-font);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 
-[data-theme="dark"] .tds-bk__face {
-  background-image:
-    radial-gradient(rgba(244, 241, 234, 0.07) 0.8px, transparent 0.8px),
-    radial-gradient(rgba(244, 241, 234, 0.04) 0.6px, transparent 0.6px);
-}
-
 .tds-bk__face--front {
-  border-radius: 0 calc(12 * var(--u)) calc(12 * var(--u)) 0;
-  border: calc(2.4 * var(--u)) solid var(--tds-bk-ink);
-  border-left: 0;
+  transform: rotateY(0deg) translateZ(0.5px);
+  border-radius: calc(4 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u)) calc(4 * var(--u));
 }
 
 .tds-bk__face--back {
-  transform: rotateY(180deg);
-  border-radius: calc(12 * var(--u)) 0 0 calc(12 * var(--u));
-  background-color: var(--tds-bk-paper-left);
-  border: calc(2.4 * var(--u)) solid var(--tds-bk-ink);
-  border-right: 0;
+  transform: rotateY(180deg) translateZ(0.5px);
+  border-radius: calc(14 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u)) calc(14 * var(--u));
 }
 
-/* Fold shadow + turning light */
+/* Fold shadow + turning specular light, clipped to page boundary */
 .tds-bk__face::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 9;
+  border-radius: inherit;
+  z-index: 12;
   pointer-events: none;
 }
 
 .tds-bk__face--front::after {
   background:
-    linear-gradient(90deg, rgba(20, 16, 10, 0.28), rgba(20, 16, 10, 0.06) 8%, rgba(20, 16, 10, 0) 20%),
-    linear-gradient(90deg, rgba(0, 0, 0, calc(var(--tds-bk-s) * 0.34)), rgba(255, 255, 255, calc(var(--tds-bk-s) * 0.16)));
+    linear-gradient(90deg, rgba(20, 16, 10, 0.34), rgba(20, 16, 10, 0.08) 9%, rgba(20, 16, 10, 0) 22%),
+    linear-gradient(90deg, rgba(0, 0, 0, calc(var(--tds-bk-s) * 0.32)), rgba(255, 255, 255, calc(var(--tds-bk-s) * 0.14)));
 }
 
 .tds-bk__face--back::after {
   background:
-    linear-gradient(270deg, rgba(20, 16, 10, 0.28), rgba(20, 16, 10, 0.06) 8%, rgba(20, 16, 10, 0) 20%),
-    linear-gradient(270deg, rgba(0, 0, 0, calc(var(--tds-bk-s) * 0.34)), rgba(255, 255, 255, calc(var(--tds-bk-s) * 0.16)));
+    linear-gradient(270deg, rgba(20, 16, 10, 0.34), rgba(20, 16, 10, 0.08) 9%, rgba(20, 16, 10, 0) 22%),
+    linear-gradient(270deg, rgba(0, 0, 0, calc(var(--tds-bk-s) * 0.32)), rgba(255, 255, 255, calc(var(--tds-bk-s) * 0.14)));
 }
 
-/* Controls under the book */
+/* ---- Clipped Paper Substrate + Uneven Stack Depth + Punched Binder Holes ---- */
+.tds-bk__paper {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  border: calc(2.4 * var(--u)) solid var(--tds-bk-ink);
+  background-color: var(--tds-bk-paper);
+}
+
+.tds-bk__face--front .tds-bk__paper {
+  box-shadow:
+    calc(3.5 * var(--u)) calc(3.5 * var(--u)) 0 var(--tds-bk-paper-left),
+    calc(5.5 * var(--u)) calc(5.5 * var(--u)) 0 var(--tds-bk-ink);
+}
+
+.tds-bk__face--back .tds-bk__paper {
+  background-color: var(--tds-bk-paper-left);
+  box-shadow:
+    calc(-3.5 * var(--u)) calc(3.5 * var(--u)) 0 var(--tds-bk-paper),
+    calc(-5.5 * var(--u)) calc(5.5 * var(--u)) 0 var(--tds-bk-ink);
+}
+
+.tds-bk__paper[data-paper="dots"] {
+  background-image:
+    radial-gradient(rgba(24, 23, 21, 0.1) 0.9px, transparent 0.9px),
+    radial-gradient(rgba(255, 90, 38, 0.09) 0.7px, transparent 0.7px);
+  background-size: 18px 18px, 29px 29px;
+  background-position: 0 0, 7px 11px;
+}
+
+.tds-bk__paper[data-paper="grid"] {
+  background-image:
+    linear-gradient(to right, rgba(24, 23, 21, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 23, 21, 0.08) 1px, transparent 1px);
+  background-size: calc(22 * var(--u)) calc(22 * var(--u));
+}
+
+.tds-bk__paper[data-paper="ruled"] {
+  background-image:
+    linear-gradient(90deg, transparent calc(66 * var(--u)), rgba(255, 90, 38, 0.34) calc(66 * var(--u)), rgba(255, 90, 38, 0.34) calc(67.6 * var(--u)), transparent calc(67.6 * var(--u))),
+    repeating-linear-gradient(to bottom, transparent 0 calc(29 * var(--u)), rgba(24, 23, 21, 0.11) calc(29 * var(--u)) calc(30.4 * var(--u)));
+}
+
+.tds-bk__paper[data-paper="kraft"] {
+  background-color: var(--tds-bk-kraft);
+  color: var(--tds-bk-kraft-ink);
+  background-image:
+    radial-gradient(rgba(24, 23, 21, 0.11) 0.9px, transparent 0.9px),
+    radial-gradient(rgba(255, 250, 240, 0.14) 0.7px, transparent 0.7px);
+  background-size: 15px 15px, 23px 23px;
+  background-position: 0 0, 5px 8px;
+}
+
+[data-theme="dark"] .tds-bk__paper[data-paper="dots"] {
+  background-image:
+    radial-gradient(rgba(244, 241, 234, 0.08) 0.9px, transparent 0.9px),
+    radial-gradient(rgba(255, 138, 61, 0.08) 0.7px, transparent 0.7px);
+}
+
+[data-theme="dark"] .tds-bk__paper[data-paper="grid"] {
+  background-image:
+    linear-gradient(to right, rgba(244, 241, 234, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 241, 234, 0.07) 1px, transparent 1px);
+}
+
+[data-theme="dark"] .tds-bk__paper[data-paper="ruled"] {
+  background-image:
+    linear-gradient(90deg, transparent calc(66 * var(--u)), rgba(255, 138, 61, 0.32) calc(66 * var(--u)), rgba(255, 138, 61, 0.32) calc(67.6 * var(--u)), transparent calc(67.6 * var(--u))),
+    repeating-linear-gradient(to bottom, transparent 0 calc(29 * var(--u)), rgba(244, 241, 234, 0.08) calc(29 * var(--u)) calc(30.4 * var(--u)));
+}
+
+.tds-bk__paper[data-paper="cover"] {
+  background-color: var(--tds-bk-cover);
+  color: var(--tds-bk-cover-ink);
+  background-image:
+    radial-gradient(rgba(255, 250, 240, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(255, 90, 38, 0.15) 1.5px, transparent 1.5px),
+    radial-gradient(circle at 80% 20%, rgba(255, 210, 63, 0.16), transparent 44%);
+  background-size: 16px 16px, 29px 29px, 100% 100%;
+  background-position: 0 0, 7px 11px, 0 0;
+}
+
+.tds-bk__paper[data-paper="cover"]::before {
+  content: "";
+  position: absolute;
+  inset: calc(14 * var(--u));
+  left: calc(34 * var(--u));
+  border: calc(2.2 * var(--u)) dashed rgba(255, 246, 230, 0.44);
+  border-radius: calc(8 * var(--u));
+  pointer-events: none;
+}
+
+.tds-bk__face--back .tds-bk__paper[data-paper="cover"]::before {
+  left: calc(14 * var(--u));
+  right: calc(34 * var(--u));
+}
+
+/* Punched Spiral Holes along the inner binding edge */
+.tds-bk__holes {
+  position: absolute;
+  top: 4.5%;
+  bottom: 4.5%;
+  width: calc(14 * var(--u));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.tds-bk__holes--left {
+  left: calc(11 * var(--u));
+}
+
+.tds-bk__holes--right {
+  right: calc(11 * var(--u));
+}
+
+.tds-bk__hole {
+  width: calc(11 * var(--u));
+  height: calc(11 * var(--u));
+  border-radius: 50%;
+  border: calc(1.8 * var(--u)) solid var(--tds-bk-ink);
+  background: var(--paper, #fbf7ee);
+  box-shadow: inset calc(1.5 * var(--u)) calc(1.5 * var(--u)) 0 rgba(0, 0, 0, 0.25);
+}
+
+.tds-bk__paper[data-paper="cover"] .tds-bk__hole {
+  border-color: rgba(255, 246, 230, 0.55);
+  background: var(--paper, #fbf7ee);
+}
+
+/* ---- Controls under the book ---- */
 .tds-bk__bar {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 16px;
-  margin-top: clamp(14px, 2.2vw, 24px);
+  margin-top: clamp(18px, 2.5vw, 28px);
   font: 700 13px / 1 var(--sans, system-ui, sans-serif);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -183,15 +357,24 @@
   box-shadow: none;
 }
 
-/* ---- Grunge Scrapbook Interior ---- */
+/* ---- Scrapbook Page Content Wrapper ---- */
 .tds-bkp {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: calc(14 * var(--u));
-  padding: calc(38 * var(--u)) calc(38 * var(--u)) calc(42 * var(--u));
+  gap: calc(12 * var(--u));
   font-family: var(--book-font);
+  z-index: 2;
+}
+
+.tds-bk__face--front .tds-bkp {
+  padding: calc(32 * var(--u)) calc(34 * var(--u)) calc(34 * var(--u)) calc(46 * var(--u));
+}
+
+.tds-bk__face--back .tds-bkp {
+  padding: calc(32 * var(--u)) calc(46 * var(--u)) calc(34 * var(--u)) calc(34 * var(--u));
 }
 
 .tds-bkp * {
@@ -200,114 +383,272 @@
 
 .tds-bkp__h {
   margin: 0;
-  font: 700 calc(38 * var(--u)) / 1.08 var(--book-font);
-  letter-spacing: -0.01em;
+  font: 700 calc(42 * var(--u)) / 1 var(--book-font);
+  letter-spacing: 0;
 }
 
 .tds-bkp__h--sm {
-  font-size: calc(31 * var(--u));
+  font-size: calc(34 * var(--u));
 }
 
 .tds-bkp__p {
   margin: 0;
-  font-size: calc(16.5 * var(--u));
-  line-height: 1.42;
+  font-size: calc(18.5 * var(--u));
+  line-height: 1.32;
   color: var(--tds-bk-soft);
 }
 
-/* ---- Grunge Composition / Doodle-Crew Cover ---- */
-.tds-bkp--cover {
-  align-items: flex-start;
-  justify-content: space-between;
-  background-color: var(--tds-bk-cover);
-  background-image:
-    radial-gradient(rgba(255, 250, 240, 0.08) 1px, transparent 1px),
-    radial-gradient(rgba(255, 90, 38, 0.14) 1.5px, transparent 1.5px),
-    radial-gradient(circle at 80% 24%, rgba(255, 210, 63, 0.14), transparent 42%);
-  background-size: 16px 16px, 29px 29px, 100% 100%;
-  background-position: 0 0, 7px 11px, 0 0;
-  color: var(--tds-bk-cover-ink);
-}
-
-.tds-bkp--cover::before {
-  content: "";
+/* ---- Protruding Index Tabs sticking OUT of the edges ---- */
+.scrap-tab {
   position: absolute;
-  inset: calc(14 * var(--u));
-  border: calc(2.2 * var(--u)) dashed rgba(255, 246, 230, 0.48);
-  border-radius: calc(8 * var(--u));
-  pointer-events: none;
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(4 * var(--u));
+  padding: calc(6 * var(--u)) calc(12 * var(--u));
+  border: calc(2 * var(--u)) solid #181715;
+  background: var(--marigold, #ffd23f);
+  color: #181715;
+  font: 700 calc(13.5 * var(--u)) / 1 var(--book-font);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: calc(2.5 * var(--u)) calc(2.5 * var(--u)) 0 #181715;
+  transition: transform 0.16s ease;
 }
 
-.tds-bkp--cover::after {
-  content: "";
+.scrap-tab--right {
+  left: calc(100% - 4 * var(--u));
+  border-radius: 0 calc(8 * var(--u)) calc(8 * var(--u)) 0;
+}
+
+.scrap-tab--left {
+  right: calc(100% - 4 * var(--u));
+  border-radius: calc(8 * var(--u)) 0 0 calc(8 * var(--u));
+  box-shadow: calc(-2.5 * var(--u)) calc(2.5 * var(--u)) 0 #181715;
+}
+
+.scrap-tab--orange {
+  background: #ff5a26;
+  color: #fffdf8;
+}
+
+.scrap-tab--cream {
+  background: #fffdf8;
+  color: #181715;
+}
+
+.scrap-tab--sage {
+  background: #9fe4b0;
+  color: #181715;
+}
+
+.scrap-tab--rose {
+  background: #ff7a93;
+  color: #181715;
+}
+
+.scrap-tab--right:hover {
+  transform: translateX(calc(4 * var(--u))) rotate(0deg) !important;
+}
+
+.scrap-tab--left:hover {
+  transform: translateX(calc(-4 * var(--u))) rotate(0deg) !important;
+}
+
+/* ---- Serrated Masking Tape & Washi Strips ---- */
+.scrap-tape {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: calc(26 * var(--u));
-  background:
-    repeating-linear-gradient(
-      180deg,
-      rgba(255, 210, 63, 0.28) 0 calc(8 * var(--u)),
-      transparent calc(8 * var(--u)) calc(18 * var(--u))
-    ),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.06) 80%, transparent);
-  border-right: calc(2 * var(--u)) solid rgba(255, 246, 230, 0.35);
+  width: calc(78 * var(--u, 1px));
+  height: calc(22 * var(--u, 1px));
+  background: rgba(255, 210, 63, 0.88);
+  border-top: calc(1.2 * var(--u, 1px)) solid rgba(24, 23, 21, 0.35);
+  border-bottom: calc(1.2 * var(--u, 1px)) solid rgba(24, 23, 21, 0.35);
+  clip-path: polygon(
+    0% 10%, 4% 40%, 0% 72%, 5% 96%,
+    95% 96%, 100% 70%, 96% 38%, 100% 8%
+  );
   pointer-events: none;
+  z-index: 6;
 }
 
-.tds-bkp__cover-top {
+.scrap-tape--orange {
+  background: rgba(255, 90, 38, 0.85);
+}
+
+.scrap-tape--kraft {
+  background: rgba(219, 190, 142, 0.9);
+}
+
+.scrap-tape--tl {
+  top: calc(-6 * var(--u, 1px));
+  left: calc(-14 * var(--u, 1px));
+  transform: rotate(-24deg);
+}
+
+.scrap-tape--tr {
+  top: calc(-6 * var(--u, 1px));
+  right: calc(-14 * var(--u, 1px));
+  transform: rotate(22deg);
+}
+
+.scrap-tape--br {
+  bottom: calc(-6 * var(--u, 1px));
+  right: calc(-14 * var(--u, 1px));
+  transform: rotate(-20deg);
+}
+
+/* ---- Hanging Paperclip Note sticking above top edge ---- */
+.scrap-clip-card {
   position: relative;
-  z-index: 2;
-  margin-left: calc(18 * var(--u));
-  padding: calc(7 * var(--u)) calc(14 * var(--u));
+  margin-top: calc(-42 * var(--u));
+  padding: calc(12 * var(--u)) calc(14 * var(--u)) calc(12 * var(--u)) calc(18 * var(--u));
+  border: calc(2.2 * var(--u)) solid var(--tds-bk-ink);
+  border-radius: calc(6 * var(--u));
+  background: var(--field-bg);
+  color: var(--ink);
+  box-shadow: calc(3.5 * var(--u)) calc(3.5 * var(--u)) 0 var(--tds-bk-ink);
+  transform: rotate(-2.2deg);
+  z-index: 7;
+}
+
+.scrap-clip-svg {
+  position: absolute;
+  top: calc(-26 * var(--u));
+  right: calc(18 * var(--u));
+  width: calc(28 * var(--u));
+  height: calc(52 * var(--u));
+  color: var(--tds-bk-ink);
+  transform: rotate(8deg);
+  pointer-events: none;
+}
+
+/* ---- Collage Scraps & Tilted Cutouts ---- */
+.scrap-card {
+  position: relative;
+  padding: calc(16 * var(--u)) calc(18 * var(--u));
+  border: calc(2.2 * var(--u)) solid var(--tds-bk-ink);
+  border-radius: calc(6 * var(--u));
+  background: var(--paper-light);
+  color: var(--ink);
+  box-shadow: calc(3.5 * var(--u)) calc(3.5 * var(--u)) 0 var(--tds-bk-ink);
+}
+
+.scrap-card--kraft {
+  background: var(--tds-bk-kraft);
+  color: var(--tds-bk-kraft-ink);
+}
+
+.scrap-card--torn {
+  border-radius: calc(4 * var(--u));
+  border-style: solid;
+}
+
+.scrap-prompt-banner {
+  position: relative;
+  padding: calc(12 * var(--u)) calc(16 * var(--u));
+  border: calc(2.2 * var(--u)) solid var(--tds-bk-ink);
+  border-radius: calc(6 * var(--u));
+  background: var(--marigold, #ffd23f);
+  color: #181715;
+  border-color: #181715;
+  box-shadow: calc(3.5 * var(--u)) calc(3.5 * var(--u)) 0 var(--tds-bk-ink);
+  transform: rotate(-1.1deg);
+}
+
+.scrap-prompt-banner .tds-bkp__h {
+  color: #181715;
+}
+
+.scrap-sticker {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  border: calc(2.2 * var(--u)) solid #181715;
+  background: #fffdf8;
+  color: #181715;
+  box-shadow: calc(3 * var(--u)) calc(3 * var(--u)) 0 var(--tds-bk-ink);
+}
+
+.scrap-sticker--sunny {
+  background: var(--marigold, #ffd23f);
+}
+
+.scrap-sticker--orange {
+  background: #ff5a26;
+  color: #fffdf8;
+}
+
+.scrap-note-corner {
+  align-self: flex-end;
+  margin-right: calc(-16 * var(--u));
+  padding: calc(7 * var(--u)) calc(12 * var(--u));
   border: calc(2 * var(--u)) solid #181715;
   border-radius: calc(4 * var(--u));
   background: var(--marigold, #ffd23f);
   color: #181715;
-  font-size: calc(15 * var(--u));
+  font-size: calc(16 * var(--u));
   font-weight: 700;
-  transform: rotate(-2.5deg);
+  transform: rotate(3.2deg);
+  box-shadow: calc(3 * var(--u)) calc(3 * var(--u)) 0 #000000;
+}
+
+/* ---- Grunge Cover Layout ---- */
+.tds-bkp--cover {
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.tds-bkp__cover-top {
+  position: relative;
+  z-index: 3;
+  padding: calc(7 * var(--u)) calc(15 * var(--u));
+  border: calc(2 * var(--u)) solid #181715;
+  border-radius: calc(4 * var(--u));
+  background: var(--marigold, #ffd23f);
+  color: #181715;
+  font-size: calc(18 * var(--u));
+  font-weight: 700;
+  transform: rotate(-2.8deg);
   box-shadow: calc(3 * var(--u)) calc(3 * var(--u)) 0 #000000;
 }
 
 .tds-bkp__cover-title-box {
   position: relative;
-  z-index: 2;
-  margin-left: calc(18 * var(--u));
+  z-index: 3;
+  width: 92%;
   padding: calc(16 * var(--u)) calc(22 * var(--u));
   border: calc(2.5 * var(--u)) solid #181715;
-  border-radius: calc(10 * var(--u));
+  border-radius: calc(8 * var(--u));
   background: #fbf7ee;
   color: #181715;
-  box-shadow: calc(5 * var(--u)) calc(5 * var(--u)) 0 var(--tds-bk-accent);
-  transform: rotate(1.2deg);
+  box-shadow: calc(5.5 * var(--u)) calc(5.5 * var(--u)) 0 var(--tds-bk-accent);
+  transform: rotate(1.6deg);
 }
 
 .tds-bkp__cover-title {
   margin: 0;
-  font: 700 calc(58 * var(--u)) / 0.94 var(--book-font);
-  letter-spacing: -0.02em;
+  font: 700 calc(64 * var(--u)) / 0.88 var(--book-font);
+  letter-spacing: -0.01em;
 }
 
 .tds-bkp__cover-sub {
   margin: calc(4 * var(--u)) 0 0;
-  font: 700 calc(18 * var(--u)) / 1.2 var(--book-font);
+  font: 700 calc(20 * var(--u)) / 1.15 var(--book-font);
   color: #b83712;
 }
 
 .tds-bkp__cover-doodles {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   align-self: center;
-  margin-left: calc(14 * var(--u));
   display: flex;
   align-items: center;
-  gap: calc(18 * var(--u));
+  gap: calc(16 * var(--u));
 }
 
 .tds-bkp__emblem {
-  width: calc(122 * var(--u));
+  width: calc(118 * var(--u));
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -315,7 +656,7 @@
   background: #fbf7ee;
   color: #181715;
   border: calc(2.5 * var(--u)) solid #181715;
-  box-shadow: calc(4 * var(--u)) calc(4 * var(--u)) 0 var(--marigold, #ffd23f);
+  box-shadow: calc(4.5 * var(--u)) calc(4.5 * var(--u)) 0 var(--marigold, #ffd23f);
   transform: rotate(-4deg);
 }
 
@@ -328,22 +669,33 @@
   display: grid;
   place-items: center;
   box-shadow: calc(2.5 * var(--u)) calc(2.5 * var(--u)) 0 #000000;
-  transform: rotate(8deg);
+  transform: rotate(9deg);
 }
 
 .tds-bkp__cover-sticker--alt {
   background: #fffdf8;
-  transform: rotate(-10deg);
+  transform: rotate(-11deg);
+}
+
+.tds-bkp__cover-sticker .dcf-icon {
+  stroke: #181715 !important;
 }
 
 .tds-bkp--cover .tds-bkp__cover-foot {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   align-self: stretch;
-  margin-left: calc(18 * var(--u));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: calc(14 * var(--u));
+  font-size: calc(16 * var(--u));
   font-weight: 700;
+}
+
+.tds-bkp__arrow-doodle {
+  width: calc(96 * var(--u));
+  height: calc(36 * var(--u));
+  color: var(--tds-bk-accent);
+  align-self: flex-end;
+  transform: rotate(-4deg);
 }

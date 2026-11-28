@@ -15,11 +15,14 @@ export type PageFlipBookProps = {
   onSpreadChange?: (spread: number) => void;
   /** Optional custom status text for the current spread. */
   formatStatus?: (spread: number, totalLeaves: number) => string;
+  /** Optional spine binding style. */
+  binding?: "spiral" | "none";
   className?: string;
 };
 
 const TURN_MS = 950;
 const STAGGER_MS = 110;
+const SPIRAL_COIL_COUNT = 12;
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -32,6 +35,7 @@ export function PageFlipBook({
   spread: wanted,
   onSpreadChange,
   formatStatus,
+  binding = "spiral",
   className = "",
 }: PageFlipBookProps) {
   const n = leaves.length;
@@ -40,6 +44,8 @@ export function PageFlipBook({
   const stage = useRef<HTMLDivElement>(null);
   const book = useRef<HTMLDivElement>(null);
   const leafEls = useRef<(HTMLDivElement | null)[]>([]);
+  const frontFaceEls = useRef<(HTMLDivElement | null)[]>([]);
+  const backFaceEls = useRef<(HTMLDivElement | null)[]>([]);
   const prog = useRef<number[]>([]); // per leaf: 0 = flat on the right, 1 = flat on the left
   const tweens = useRef<(Tween | null)[]>([]);
   const raf = useRef(0);
@@ -63,6 +69,14 @@ export function PageFlipBook({
       const z = (v < 0.5 ? n - i : i) * 0.8 + (still.current ? 0 : s * 28);
       el.style.transform = `translateZ(${z.toFixed(2)}px) rotateY(${(-180 * v).toFixed(2)}deg)`;
       el.style.setProperty("--tds-bk-s", s.toFixed(3));
+
+      // Explicitly hide whichever side faces away from the viewer so nested
+      // 3D-transformed cutouts/tape/stickers never bleed through backwards.
+      const showFront = v < 0.5;
+      const frontEl = frontFaceEls.current[i];
+      const backEl = backFaceEls.current[i];
+      if (frontEl) frontEl.style.visibility = showFront ? "visible" : "hidden";
+      if (backEl) backEl.style.visibility = showFront ? "hidden" : "visible";
     }
     // A shut book keeps its one visible page centred.
     const first = P[0] ?? 0;
@@ -198,7 +212,14 @@ export function PageFlipBook({
         : `Pages ${2 * spread}–${2 * spread + 1}`;
 
   return (
-    <div className={`tds-bk${className ? ` ${className}` : ""}`} role="group" aria-roledescription="book" aria-label={label} tabIndex={0} onKeyDown={key}>
+    <div
+      className={`tds-bk${binding === "spiral" ? " tds-bk--spiral" : ""}${className ? ` ${className}` : ""}`}
+      role="group"
+      aria-roledescription="book"
+      aria-label={label}
+      tabIndex={0}
+      onKeyDown={key}
+    >
       <div ref={stage} className="tds-bk__stage" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}>
         <div ref={book} className="tds-bk__book" style={{ transform: "translateX(-25%) rotateX(6deg)" }}>
           <div className="tds-bk__shadow" aria-hidden="true" />
@@ -211,14 +232,35 @@ export function PageFlipBook({
               className="tds-bk__leaf"
               style={{ transform: `translateZ(${((n - i) * 0.8).toFixed(1)}px)` }}
             >
-              <div className="tds-bk__face tds-bk__face--front" inert={spread !== i}>
+              <div
+                ref={(el) => {
+                  frontFaceEls.current[i] = el;
+                }}
+                className="tds-bk__face tds-bk__face--front"
+                style={{ visibility: i >= initialSpread ? "visible" : "hidden" }}
+                inert={spread !== i}
+              >
                 {leaf.front}
               </div>
-              <div className="tds-bk__face tds-bk__face--back" inert={spread !== i + 1}>
+              <div
+                ref={(el) => {
+                  backFaceEls.current[i] = el;
+                }}
+                className="tds-bk__face tds-bk__face--back"
+                style={{ visibility: i < initialSpread ? "visible" : "hidden" }}
+                inert={spread !== i + 1}
+              >
                 {leaf.back}
               </div>
             </div>
           ))}
+          {binding === "spiral" ? (
+            <div className="tds-bk__spiral" aria-hidden="true">
+              {Array.from({ length: SPIRAL_COIL_COUNT }, (_, idx) => (
+                <span key={idx} className="tds-bk__coil" />
+              ))}
+            </div>
+          ) : null}
         </div>
       </div>
       <div className="tds-bk__bar">

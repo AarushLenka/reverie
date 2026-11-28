@@ -59,14 +59,14 @@ export function DoodleIcon({ kind, size = 18, className = "" }: { kind: DoodleKi
   );
 }
 
-/** Little Yeti medallion mark used in the navbar, cover emblem, and footer. */
+/** Little Yeti medallion mark used in cover emblem and stickers. */
 export function MascotMedallion({ size = 28, style }: { size?: number; style?: CSSProperties }) {
   return (
     <svg viewBox="-60 -150 120 120" width={size} height={size} style={style} aria-hidden="true">
-      <g fill="currentColor" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
-        <path fill="var(--paper-light, #fffaf0)" d="M-30 -104 C-40 -112 -44 -124 -40 -138 C-32 -129 -22 -122 -13 -114 Z" />
-        <path fill="var(--paper-light, #fffaf0)" d="M18 -114 C26 -124 36 -130 47 -133 C45 -120 41 -110 32 -101 Z" />
-        <path fill="var(--paper-light, #fffaf0)" d="M-44 -30 C-54 -56 -54 -70 -42 -90 C-32 -110 -14 -118 2 -118 C22 -118 40 -108 48 -88 C58 -68 56 -54 48 -30 Z" />
+      <g fill="#181715" stroke="#181715" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+        <path fill="#fffaf0" d="M-30 -104 C-40 -112 -44 -124 -40 -138 C-32 -129 -22 -122 -13 -114 Z" />
+        <path fill="#fffaf0" d="M18 -114 C26 -124 36 -130 47 -133 C45 -120 41 -110 32 -101 Z" />
+        <path fill="#fffaf0" d="M-44 -30 C-54 -56 -54 -70 -42 -90 C-32 -110 -14 -118 2 -118 C22 -118 40 -108 48 -88 C58 -68 56 -54 48 -30 Z" />
         <circle cx="-15" cy="-84" r="5.5" stroke="none" />
         <circle cx="13" cy="-86" r="5.5" stroke="none" />
         <path fill="none" d="M-12 -66 C-6 -60 6 -60 12 -67" />
@@ -75,7 +75,32 @@ export function MascotMedallion({ size = 28, style }: { size?: number; style?: C
   );
 }
 
-/** Sealed envelope + padlock doodle for the privacy band and cover interior. */
+/** Wire paperclip doodle clipped over top edges of scrapbook scraps. */
+export function PaperClipMark({ className = "" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 36 68" fill="none" aria-hidden="true">
+      <path
+        d="M11 54 V20 C11 10 25 10 25 20 V50 C25 57 15 57 15 50 V24 C15 19 21 19 21 24 V45"
+        stroke="currentColor"
+        strokeWidth="3.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Hand-drawn curved arrow doodle pointing from left scrap notes to the question. */
+export function DoodleArrowMark({ className = "" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 110 40" fill="none" aria-hidden="true">
+      <path d="M6 26 C32 10 66 12 96 22" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeDasharray="5 5" />
+      <path d="M84 12 L100 23 L83 30" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** Sealed envelope + padlock doodle. */
 export function SealedBookDoodle({ className = "" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 180 140" fill="none" aria-hidden="true">

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { PageFlipBook, type BookLeaf } from "@/components/tds/page-flip-book/PageFlipBook";
-import { DoodleIcon, MascotMedallion, type DoodleKind } from "@/components/doodle/doodle-marks";
+import { DoodleArrowMark, DoodleIcon, MascotMedallion, PaperClipMark, type DoodleKind } from "@/components/doodle/doodle-marks";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import {
   DEFAULT_WELCOME,
@@ -18,6 +18,26 @@ import {
 
 const MAX_SOURCE_IMAGE_BYTES = 15 * 1024 * 1024;
 const TOTAL_SPREADS = 7;
+const BINDER_HOLE_COUNT = 12;
+
+type PaperStyle = "dots" | "grid" | "ruled" | "kraft" | "cover";
+
+type EdgeTabSpec = {
+  label: string;
+  topPercent: number;
+  rotateDeg: number;
+  color: "marigold" | "orange" | "cream" | "sage" | "rose";
+  targetSpread: number;
+};
+
+const EDGE_TABS: EdgeTabSpec[] = [
+  { label: "01 YOU", topPercent: 14, rotateDeg: -2, color: "marigold", targetSpread: 1 },
+  { label: "02 MET", topPercent: 27, rotateDeg: 2.4, color: "orange", targetSpread: 2 },
+  { label: "03 VAULT", topPercent: 40, rotateDeg: -1.6, color: "cream", targetSpread: 3 },
+  { label: "04 NOTE", topPercent: 53, rotateDeg: 2, color: "sage", targetSpread: 4 },
+  { label: "05 SNAP", topPercent: 66, rotateDeg: -2.4, color: "rose", targetSpread: 5 },
+  { label: "06 SEAL", topPercent: 79, rotateDeg: 1.5, color: "marigold", targetSpread: 6 },
+];
 
 type PublicSettings = {
   available: boolean;
@@ -80,13 +100,54 @@ function errorMessage(payload: unknown, fallback: string) {
   return fallback;
 }
 
-function ScrapPage({ children }: { children: ReactNode }) {
+function BinderHoles({ side }: { side: "left" | "right" }) {
   return (
-    <div className="tds-bkp">
-      <span className="scrap-tape scrap-tape--tl" aria-hidden="true" />
-      <span className="scrap-tape scrap-tape--br" aria-hidden="true" />
-      {children}
+    <div className={`tds-bk__holes tds-bk__holes--${side}`} aria-hidden="true">
+      {Array.from({ length: BINDER_HOLE_COUNT }, (_, idx) => (
+        <span key={idx} className="tds-bk__hole" />
+      ))}
     </div>
+  );
+}
+
+function ScrapFace({
+  paper = "dots",
+  holesSide,
+  tab,
+  tabSide = "right",
+  onTabClick,
+  cover,
+  children,
+}: {
+  paper?: PaperStyle;
+  holesSide: "left" | "right";
+  tab?: EdgeTabSpec;
+  tabSide?: "left" | "right";
+  onTabClick?: (target: number) => void;
+  cover?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <div className="tds-bk__paper" data-paper={paper}>
+        <BinderHoles side={holesSide} />
+      </div>
+      {tab && onTabClick ? (
+        <button
+          type="button"
+          data-no-flip
+          onClick={() => onTabClick(tab.targetSpread)}
+          className={`scrap-tab scrap-tab--${tabSide}${tab.color !== "marigold" ? ` scrap-tab--${tab.color}` : ""}`}
+          style={{
+            top: `${tab.topPercent}%`,
+            transform: `rotate(${tab.rotateDeg}deg)`,
+          }}
+        >
+          {tab.label}
+        </button>
+      ) : null}
+      <div className={`tds-bkp${cover ? " tds-bkp--cover" : ""}`}>{children}</div>
+    </>
   );
 }
 
@@ -94,23 +155,43 @@ function LeftDoodleNote({
   doodle,
   heading,
   hint,
+  paper,
+  cardRotate,
+  badge,
   onPrev,
 }: {
   doodle: DoodleKind;
   heading: string;
   hint: string;
+  paper: PaperStyle;
+  cardRotate: number;
+  badge?: string;
   onPrev: () => void;
 }) {
   return (
-    <ScrapPage>
+    <ScrapFace paper={paper} holesSide="right">
       <div className="tds-bkp__aside">
-        <div className="tds-bkp__sticker" aria-hidden="true">
-          <DoodleIcon kind={doodle} size={34} />
+        <div
+          className="scrap-card scrap-card--torn"
+          style={{ transform: `rotate(${cardRotate}deg)` }}
+        >
+          <span className="scrap-tape scrap-tape--tl scrap-tape--orange" aria-hidden="true" />
+          <span className="scrap-tape scrap-tape--br" aria-hidden="true" />
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", marginBottom: "8px" }}>
+            <div className="tds-bkp__sticker" aria-hidden="true">
+              <DoodleIcon kind={doodle} size={32} />
+            </div>
+            {badge ? <span className="scrap-note-corner" style={{ marginRight: 0 }}>{badge}</span> : null}
+          </div>
+          <h3 className="tds-bkp__h tds-bkp__h--sm">{heading}</h3>
+          <p className="tds-bkp__p" style={{ marginTop: "6px" }}>
+            {hint}
+          </p>
         </div>
-        <h3 className="tds-bkp__h tds-bkp__h--sm">{heading}</h3>
-        <p className="tds-bkp__p">{hint}</p>
+
+        <DoodleArrowMark className="tds-bkp__arrow-doodle" />
+
         <div className="tds-bkp__ruled" aria-hidden="true">
-          <span />
           <span />
           <span />
         </div>
@@ -120,7 +201,7 @@ function LeftDoodleNote({
           </button>
         </div>
       </div>
-    </ScrapPage>
+    </ScrapFace>
   );
 }
 
@@ -152,7 +233,10 @@ function PromptPageContent({
 
   return (
     <div className="tds-bkp__form-zone" data-no-flip>
-      <h2 className="tds-bkp__h tds-bkp__h--sm">{question.label}</h2>
+      <div className="scrap-prompt-banner">
+        <span className="scrap-tape scrap-tape--tr scrap-tape--kraft" aria-hidden="true" />
+        <h2 className="tds-bkp__h tds-bkp__h--sm">{question.label}</h2>
+      </div>
       <p id={descriptionId} className="tds-bkp__p">
         {question.description}
       </p>
@@ -470,14 +554,17 @@ export function GuestEntry() {
   const leaves: BookLeaf[] = [
     {
       front: (
-        <div className="tds-bkp tds-bkp--cover">
-          <span className="scrap-tape scrap-tape--cover-tl" aria-hidden="true" />
-          <span className="scrap-tape scrap-tape--cover-br" aria-hidden="true" />
+        <ScrapFace paper="cover" holesSide="left" cover>
+          <span className="scrap-tape scrap-tape--tr scrap-tape--orange" aria-hidden="true" />
+          <span className="scrap-tape scrap-tape--br" aria-hidden="true" />
           <span className="tds-bkp__cover-top">Aarush&apos;s slam book</span>
+
           <div className="tds-bkp__cover-title-box">
+            <span className="scrap-tape scrap-tape--tl" aria-hidden="true" />
             <h2 className="tds-bkp__cover-title">REVERIE</h2>
             <p className="tds-bkp__cover-sub">doodles, stories &amp; keepsakes</p>
           </div>
+
           <div className="tds-bkp__cover-doodles">
             <span className="tds-bkp__cover-sticker" aria-hidden="true">
               <DoodleIcon kind="bolt" size={24} />
@@ -489,38 +576,52 @@ export function GuestEntry() {
               <DoodleIcon kind="heart" size={22} />
             </span>
           </div>
+
+          <span className="scrap-note-corner">no logins · just write!</span>
+
           <div className="tds-bkp__cover-foot">
             <span>Tap or drag page</span>
             <button type="button" className="tds-bkp__cover-open" onClick={() => setSpread(1)}>
               Open me →
             </button>
           </div>
-        </div>
+        </ScrapFace>
       ),
       back: (
-        <ScrapPage>
+        <ScrapFace paper="kraft" holesSide="right" tab={EDGE_TABS[0]} tabSide="left" onTabClick={setSpread}>
           <div className="tds-bkp__aside">
-            <div className="tds-bkp__sticker" aria-hidden="true">
-              <MascotMedallion size={34} />
+            <div className="scrap-clip-card">
+              <PaperClipMark className="scrap-clip-svg" />
+              <div className="tds-bkp__nameplate" style={{ marginTop: 0, border: 0, padding: 0, background: "transparent", transform: "none" }}>
+                <span>Signing as</span>
+                <strong>{entry.name.trim() || "Your name goes here"}</strong>
+              </div>
             </div>
-            <h3 className="tds-bkp__h tds-bkp__h--sm">Hey there,</h3>
-            <p className="tds-bkp__p">{welcomeCopy}</p>
-            <div className="tds-bkp__nameplate">
-              <span>Signing as</span>
-              <strong>{entry.name.trim() || "Your name goes here"}</strong>
+
+            <div className="scrap-card" style={{ transform: "rotate(1.4deg)" }}>
+              <span className="scrap-tape scrap-tape--tl" aria-hidden="true" />
+              <span className="scrap-tape scrap-tape--br scrap-tape--orange" aria-hidden="true" />
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "8px" }}>
+                <div className="tds-bkp__sticker" aria-hidden="true">
+                  <MascotMedallion size={34} />
+                </div>
+                <h3 className="tds-bkp__h tds-bkp__h--sm">Hey there,</h3>
+              </div>
+              <p className="tds-bkp__p">{welcomeCopy}</p>
             </div>
+
             <div className="tds-bkp__page-nav" data-no-flip>
               <button type="button" className="tds-bkp__mini-btn" onClick={() => prevFrom(1)}>
                 ← Cover
               </button>
             </div>
           </div>
-        </ScrapPage>
+        </ScrapFace>
       ),
     },
     {
       front: (
-        <ScrapPage>
+        <ScrapFace paper="ruled" holesSide="left" tab={EDGE_TABS[0]} tabSide="right" onTabClick={setSpread}>
           <PromptPageContent
             question={questions[0]}
             value={entry.name}
@@ -530,20 +631,23 @@ export function GuestEntry() {
             onChange={(value) => updateEntry("name", value)}
             onNext={() => nextFrom(1)}
           />
-        </ScrapPage>
+        </ScrapFace>
       ),
       back: (
         <LeftDoodleNote
           doodle="plane"
           heading="Where it all started."
           hint="Five years ago, last week, or by pure accident. Write the origin story."
+          paper="grid"
+          cardRotate={-1.6}
+          badge="origin!"
           onPrev={() => prevFrom(2)}
         />
       ),
     },
     {
       front: (
-        <ScrapPage>
+        <ScrapFace paper="dots" holesSide="left" tab={EDGE_TABS[1]} tabSide="right" onTabClick={setSpread}>
           <PromptPageContent
             question={questions[1]}
             value={entry.answers.how_we_met}
@@ -553,20 +657,23 @@ export function GuestEntry() {
             onChange={(value) => updateEntry("how_we_met", value)}
             onNext={() => nextFrom(2)}
           />
-        </ScrapPage>
+        </ScrapFace>
       ),
       back: (
         <LeftDoodleNote
           doodle="star"
           heading="One for the vault."
           hint="Late-night snacks, chaotic trips, inside jokes. The small details age best."
+          paper="ruled"
+          cardRotate={1.5}
+          badge="core mem"
           onPrev={() => prevFrom(3)}
         />
       ),
     },
     {
       front: (
-        <ScrapPage>
+        <ScrapFace paper="grid" holesSide="left" tab={EDGE_TABS[2]} tabSide="right" onTabClick={setSpread}>
           <PromptPageContent
             question={questions[2]}
             value={entry.answers.favourite_memory}
@@ -576,20 +683,23 @@ export function GuestEntry() {
             onChange={(value) => updateEntry("favourite_memory", value)}
             onNext={() => nextFrom(3)}
           />
-        </ScrapPage>
+        </ScrapFace>
       ),
       back: (
         <LeftDoodleNote
           doodle="sparkle"
           heading="Margin doodles."
           hint="Zero pressure on this one. Leave a note, a roast, or flip straight ahead."
+          paper="kraft"
+          cardRotate={-1.8}
+          badge="no rush"
           onPrev={() => prevFrom(4)}
         />
       ),
     },
     {
       front: (
-        <ScrapPage>
+        <ScrapFace paper="ruled" holesSide="left" tab={EDGE_TABS[3]} tabSide="right" onTabClick={setSpread}>
           <PromptPageContent
             question={questions[3]}
             value={entry.answers.unsaid_note}
@@ -599,12 +709,14 @@ export function GuestEntry() {
             onChange={(value) => updateEntry("unsaid_note", value)}
             onNext={() => nextFrom(4)}
           />
-        </ScrapPage>
+        </ScrapFace>
       ),
       back: (
-        <ScrapPage>
+        <ScrapFace paper="dots" holesSide="right" tab={EDGE_TABS[4]} tabSide="left" onTabClick={setSpread}>
           <div className="tds-bkp__aside">
             <div className={`tds-bkp__polaroid${photoPreview ? " has-photo" : ""}`}>
+              <span className="scrap-tape scrap-tape--tl scrap-tape--orange" aria-hidden="true" />
+              <span className="scrap-tape scrap-tape--br" aria-hidden="true" />
               <span className="tds-bkp__tape" aria-hidden="true" />
               {photoPreview ? (
                 <img src={photoPreview} alt="Preview of your selected photo" />
@@ -622,14 +734,17 @@ export function GuestEntry() {
               </button>
             </div>
           </div>
-        </ScrapPage>
+        </ScrapFace>
       ),
     },
     {
       front: (
-        <ScrapPage>
+        <ScrapFace paper="kraft" holesSide="left" tab={EDGE_TABS[4]} tabSide="right" onTabClick={setSpread}>
           <div className="tds-bkp__form-zone" data-no-flip>
-            <h2 className="tds-bkp__h tds-bkp__h--sm">Add one photo together.</h2>
+            <div className="scrap-prompt-banner">
+              <span className="scrap-tape scrap-tape--tr" aria-hidden="true" />
+              <h2 className="tds-bkp__h tds-bkp__h--sm">Add one photo together.</h2>
+            </div>
             <p className="tds-bkp__p">JPEG, PNG, or WebP. Resized neatly in your tab before saving (2 MB max).</p>
 
             <label className="tds-bkp__label" htmlFor="desk-entry-photo">
@@ -668,12 +783,15 @@ export function GuestEntry() {
               </button>
             </div>
           </div>
-        </ScrapPage>
+        </ScrapFace>
       ),
       back: (
-        <ScrapPage>
+        <ScrapFace paper="grid" holesSide="right" tab={EDGE_TABS[5]} tabSide="left" onTabClick={setSpread}>
           <div className="tds-bkp__form-zone tds-bkp__review-wrap" data-no-flip>
-            <h3 className="tds-bkp__h tds-bkp__h--sm">Your page, as kept.</h3>
+            <div className="scrap-clip-card" style={{ marginTop: "-32px", transform: "rotate(1.1deg)" }}>
+              <PaperClipMark className="scrap-clip-svg" />
+              <h3 className="tds-bkp__h tds-bkp__h--sm">Your page, as kept.</h3>
+            </div>
             <dl className="tds-bkp__review">
               <div>
                 <dt>
@@ -729,16 +847,18 @@ export function GuestEntry() {
               </button>
             </div>
           </div>
-        </ScrapPage>
+        </ScrapFace>
       ),
     },
     {
       front: (
-        <ScrapPage>
+        <ScrapFace paper="dots" holesSide="left" tab={EDGE_TABS[5]} tabSide="right" onTabClick={setSpread}>
           <div className="tds-bkp__form-zone tds-bkp__seal" data-no-flip>
             {status === "success" ? (
               <>
-                <h2 className="tds-bkp__h tds-bkp__h--sm">Thank you, {entry.name.trim() || "friend"}.</h2>
+                <div className="scrap-prompt-banner">
+                  <h2 className="tds-bkp__h tds-bkp__h--sm">Thank you, {entry.name.trim() || "friend"}.</h2>
+                </div>
                 <div className="receipt-stamp" aria-hidden="true">
                   SAVED
                   <br />
@@ -756,7 +876,10 @@ export function GuestEntry() {
               </>
             ) : (
               <>
-                <h2 className="tds-bkp__h tds-bkp__h--sm">Seal it for Aarush.</h2>
+                <div className="scrap-prompt-banner">
+                  <span className="scrap-tape scrap-tape--tr scrap-tape--orange" aria-hidden="true" />
+                  <h2 className="tds-bkp__h tds-bkp__h--sm">Seal it for Aarush.</h2>
+                </div>
                 <p className="tds-bkp__p">Once sent, your page goes straight to Aarush&apos;s private shelf. Nothing is ever shown publicly.</p>
                 {Object.keys(errors).length > 0 ? (
                   <p className="tds-bkp__err" role="alert">
@@ -780,13 +903,13 @@ export function GuestEntry() {
               </>
             )}
           </div>
-        </ScrapPage>
+        </ScrapFace>
       ),
       back: (
-        <div className="tds-bkp tds-bkp--cover">
-          <span className="scrap-tape scrap-tape--cover-tl" aria-hidden="true" />
+        <ScrapFace paper="cover" holesSide="right" cover>
+          <span className="scrap-tape scrap-tape--tl scrap-tape--orange" aria-hidden="true" />
           <span className="tds-bkp__cover-top">Reverie</span>
-          <div className="tds-bkp__cover-title-box">
+          <div className="tds-bkp__cover-title-box" style={{ transform: "rotate(-1.4deg)" }}>
             <h2 className="tds-bkp__cover-title">Until next time.</h2>
             <p className="tds-bkp__cover-sub">Aarush&apos;s slam book</p>
           </div>
@@ -801,17 +924,26 @@ export function GuestEntry() {
               Home
             </Link>
           </div>
-        </div>
+        </ScrapFace>
       ),
     },
   ];
+
+  const renderMobileSpiral = () => (
+    <div className="mob-book__spiral" aria-hidden="true">
+      {Array.from({ length: 9 }, (_, i) => (
+        <span key={i} className="mob-book__coil" />
+      ))}
+    </div>
+  );
 
   const renderMobilePage = () => {
     if (spread === 0) {
       return (
         <div className="mob-book__cover">
-          <span className="scrap-tape scrap-tape--cover-tl" aria-hidden="true" />
-          <span className="scrap-tape scrap-tape--cover-br" aria-hidden="true" />
+          {renderMobileSpiral()}
+          <span className="scrap-tape scrap-tape--tr scrap-tape--orange" aria-hidden="true" />
+          <span className="scrap-tape scrap-tape--br" aria-hidden="true" />
           <span className="tds-bkp__cover-top">Aarush&apos;s slam book</span>
           <div className="tds-bkp__cover-title-box">
             <h2 className="mob-book__cover-title">REVERIE</h2>
@@ -832,8 +964,10 @@ export function GuestEntry() {
       const val = spread === 1 ? entry.name : entry.answers[q.key as AnswerKey];
       return (
         <div className="mob-book__sheet">
-          <span className="scrap-tape scrap-tape--tl" aria-hidden="true" />
+          {renderMobileSpiral()}
+          <span className="scrap-tape scrap-tape--tr scrap-tape--orange" aria-hidden="true" />
           <span className="scrap-tape scrap-tape--br" aria-hidden="true" />
+          <span className="mob-book__tab">{EDGE_TABS[spread - 1].label}</span>
           {spread === 1 ? <p className="mob-book__welcome">{welcomeCopy}</p> : null}
           <PromptPageContent
             question={q}
@@ -853,8 +987,12 @@ export function GuestEntry() {
     if (spread === 5) {
       return (
         <div className="mob-book__sheet">
-          <span className="scrap-tape scrap-tape--tl" aria-hidden="true" />
-          <h2 className="mob-book__h">Add one photo together.</h2>
+          {renderMobileSpiral()}
+          <span className="scrap-tape scrap-tape--tr" aria-hidden="true" />
+          <span className="mob-book__tab">{EDGE_TABS[4].label}</span>
+          <div className="scrap-prompt-banner">
+            <h2 className="mob-book__h">Add one photo together.</h2>
+          </div>
           <p className="mob-book__p">Optional. JPEG, PNG, or WebP resized in your browser (2 MB max).</p>
           <label className="tds-bkp__label" htmlFor="mob-entry-photo">
             <span>Pick an image</span>
@@ -902,7 +1040,9 @@ export function GuestEntry() {
     if (spread === 6) {
       return (
         <div className="mob-book__sheet">
-          <span className="scrap-tape scrap-tape--tl" aria-hidden="true" />
+          {renderMobileSpiral()}
+          <span className="scrap-tape scrap-tape--tr scrap-tape--orange" aria-hidden="true" />
+          <span className="mob-book__tab">{EDGE_TABS[5].label}</span>
           {status === "success" ? (
             <div className="mob-book__done">
               <h2 className="mob-book__h">Thank you, {entry.name.trim() || "friend"}.</h2>
@@ -918,7 +1058,9 @@ export function GuestEntry() {
             </div>
           ) : (
             <>
-              <h2 className="mob-book__h">Review &amp; seal your page.</h2>
+              <div className="scrap-prompt-banner">
+                <h2 className="mob-book__h">Review &amp; seal your page.</h2>
+              </div>
               <dl className="tds-bkp__review">
                 <div>
                   <dt>
@@ -970,6 +1112,7 @@ export function GuestEntry() {
 
     return (
       <div className="mob-book__cover">
+        {renderMobileSpiral()}
         <span className="tds-bkp__cover-top">Reverie</span>
         <div className="tds-bkp__cover-title-box">
           <h2 className="mob-book__cover-title">Until next time.</h2>
@@ -1027,6 +1170,7 @@ export function GuestEntry() {
               spread={spread}
               onSpreadChange={setSpread}
               formatStatus={formatBookStatus}
+              binding="spiral"
             />
           )}
         </section>

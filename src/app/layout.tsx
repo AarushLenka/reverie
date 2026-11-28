@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
+import { Caveat } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
+
+const bookFallbackFont = Caveat({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-book-fallback",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Reverie · Aarush's slam book",
@@ -19,7 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   const kitUrl = adobeFontsKitUrl();
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={bookFallbackFont.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         {kitUrl ? <link rel="stylesheet" href={kitUrl} /> : null}
