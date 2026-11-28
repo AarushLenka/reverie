@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { PageFlipBook, type BookLeaf } from "@/components/tds/page-flip-book/PageFlipBook";
-import { DoodleArrowMark, DoodleIcon, MascotMedallion, PaperClipMark, type DoodleKind } from "@/components/doodle/doodle-marks";
+import { CoverDoodleCrowd, DoodleArrowMark, DoodleIcon, MascotMedallion, PaperClipMark, type DoodleKind } from "@/components/doodle/doodle-marks";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import {
   DEFAULT_WELCOME,
@@ -183,6 +183,7 @@ function ScrapFace({
   return (
     <>
       <div className="tds-bk__paper" data-paper={paper}>
+        {cover ? <CoverDoodleCrowd className="tds-bk__cover-doodles" /> : null}
         <BinderHoles side={holesSide} />
       </div>
       {tab && onTabClick ? (
@@ -628,22 +629,10 @@ export function GuestEntry() {
             <p className="tds-bkp__cover-sub">doodles, stories &amp; keepsakes</p>
           </div>
 
-          <div className="tds-bkp__cover-doodles">
-            <span className="tds-bkp__cover-sticker" aria-hidden="true">
-              <DoodleIcon kind="bolt" size={24} />
-            </span>
-            <span className="tds-bkp__emblem" aria-hidden="true">
-              <MascotMedallion size={56} />
-            </span>
-            <span className="tds-bkp__cover-sticker tds-bkp__cover-sticker--alt" aria-hidden="true">
-              <DoodleIcon kind="heart" size={22} />
-            </span>
-          </div>
-
           <span className="scrap-note-corner">no logins · just write!</span>
 
           <div className="tds-bkp__cover-foot">
-            <span>Tap or drag page</span>
+            <span className="tds-bkp__cover-tap-hint">Tap or drag page</span>
             <button type="button" className="tds-bkp__cover-open" onClick={() => setSpread(1)}>
               Open me →
             </button>
@@ -984,9 +973,6 @@ export function GuestEntry() {
             <h2 className="tds-bkp__cover-title">Until next time.</h2>
             <p className="tds-bkp__cover-sub">Aarush&apos;s slam book</p>
           </div>
-          <span className="tds-bkp__emblem" aria-hidden="true">
-            <MascotMedallion size={52} />
-          </span>
           <div className="tds-bkp__cover-foot">
             <button type="button" className="tds-bkp__cover-open" onClick={() => setSpread(6)}>
               ← Open again
@@ -1012,6 +998,9 @@ export function GuestEntry() {
     if (spread === 0) {
       return (
         <div className="mob-book__cover">
+          <div className="mob-book__cover-art" aria-hidden="true">
+            <CoverDoodleCrowd className="tds-bk__cover-doodles" />
+          </div>
           {renderMobileSpiral()}
           <span className="scrap-tape scrap-tape--tr scrap-tape--orange" aria-hidden="true" />
           <span className="scrap-tape scrap-tape--br" aria-hidden="true" />
@@ -1020,9 +1009,7 @@ export function GuestEntry() {
             <h2 className="mob-book__cover-title">REVERIE</h2>
             <p className="tds-bkp__cover-sub">doodles, stories &amp; keepsakes</p>
           </div>
-          <span className="mob-book__emblem" aria-hidden="true">
-            <MascotMedallion size={52} />
-          </span>
+          <span className="scrap-note-corner" style={{ marginRight: 0 }}>no logins · just write!</span>
           <button type="button" className="dcf-btn rev-btn-sunny" onClick={() => setSpread(1)}>
             <span>Open the slam book →</span>
           </button>
@@ -1183,6 +1170,9 @@ export function GuestEntry() {
 
     return (
       <div className="mob-book__cover">
+        <div className="mob-book__cover-art" aria-hidden="true">
+          <CoverDoodleCrowd className="tds-bk__cover-doodles" />
+        </div>
         {renderMobileSpiral()}
         <span className="tds-bkp__cover-top">Reverie</span>
         <div className="tds-bkp__cover-title-box">

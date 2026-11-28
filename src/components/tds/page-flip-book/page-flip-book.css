@@ -255,9 +255,10 @@
   position: absolute;
   inset: calc(14 * var(--u));
   left: calc(34 * var(--u));
-  border: calc(2.2 * var(--u)) dashed rgba(255, 246, 230, 0.44);
+  border: calc(2.2 * var(--u)) dashed rgba(255, 246, 230, 0.48);
   border-radius: calc(8 * var(--u));
   pointer-events: none;
+  z-index: 2;
 }
 
 .tds-bk__face--back .tds-bk__paper[data-paper="cover"]::before {
@@ -638,49 +639,6 @@
   color: #b83712;
 }
 
-.tds-bkp__cover-doodles {
-  position: relative;
-  z-index: 3;
-  align-self: center;
-  display: flex;
-  align-items: center;
-  gap: calc(16 * var(--u));
-}
-
-.tds-bkp__emblem {
-  width: calc(118 * var(--u));
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #fbf7ee;
-  color: #181715;
-  border: calc(2.5 * var(--u)) solid #181715;
-  box-shadow: calc(4.5 * var(--u)) calc(4.5 * var(--u)) 0 var(--marigold, #ffd23f);
-  transform: rotate(-4deg);
-}
-
-.tds-bkp__cover-sticker {
-  width: calc(46 * var(--u));
-  height: calc(46 * var(--u));
-  border-radius: 999px;
-  border: calc(2 * var(--u)) solid #181715;
-  background: var(--marigold, #ffd23f);
-  display: grid;
-  place-items: center;
-  box-shadow: calc(2.5 * var(--u)) calc(2.5 * var(--u)) 0 #000000;
-  transform: rotate(9deg);
-}
-
-.tds-bkp__cover-sticker--alt {
-  background: #fffdf8;
-  transform: rotate(-11deg);
-}
-
-.tds-bkp__cover-sticker .dcf-icon {
-  stroke: #181715 !important;
-}
-
 .tds-bkp--cover .tds-bkp__cover-foot {
   position: relative;
   z-index: 3;
@@ -692,10 +650,46 @@
   font-weight: 700;
 }
 
+.tds-bkp__cover-tap-hint {
+  display: inline-flex;
+  align-items: center;
+  padding: calc(7 * var(--u)) calc(13 * var(--u));
+  border: calc(2 * var(--u)) solid #181715;
+  border-radius: 999px;
+  background: #201e1b;
+  color: #fbf7ee;
+  box-shadow: 0 calc(2.5 * var(--u)) 0 #181715;
+}
+
 .tds-bkp__arrow-doodle {
   width: calc(96 * var(--u));
   height: calc(36 * var(--u));
   color: var(--tds-bk-accent);
   align-self: flex-end;
   transform: rotate(-4deg);
+}
+
+/* ---- Packed Doodle Crowd SVG Background on Covers ---- */
+.tds-bk__cover-doodles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.94;
+  pointer-events: none;
+  z-index: 1;
+}
+
+[data-theme="dark"] .tds-bk__cover-doodles {
+  opacity: 0.86;
+}
+
+/* Make sure all cover content floats above the doodle background */
+.tds-bkp--cover .tds-bkp__cover-top,
+.tds-bkp--cover .tds-bkp__cover-title-box,
+.tds-bkp--cover .tds-bkp__cover-foot,
+.tds-bkp--cover .scrap-note-corner,
+.tds-bkp--cover .scrap-tape {
+  position: relative;
+  z-index: 3;
 }

@@ -1146,9 +1146,10 @@ button:disabled {
   content: "";
   position: absolute;
   inset: 12px 12px 12px 20px;
-  border: 2px dashed rgba(255, 246, 230, 0.42);
+  border: 2px dashed rgba(255, 246, 230, 0.48);
   border-radius: 8px;
   pointer-events: none;
+  z-index: 2;
 }
 
 .mob-book__cover .tds-bkp__cover-top,
@@ -1162,18 +1163,37 @@ button:disabled {
   font: 700 48px / 0.92 var(--book-font);
 }
 
-.mob-book__emblem {
-  align-self: center;
-  width: 108px;
-  height: 108px;
-  border-radius: 999px;
-  border: 2.5px solid #181715;
-  background: #fbf7ee;
-  color: #181715;
-  display: grid;
-  place-items: center;
-  box-shadow: 4px 4px 0 var(--marigold);
-  transform: rotate(-4deg);
+/* Cover doodle crowd art for mobile */
+.mob-book__cover-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.mob-book__cover-art .tds-bk__cover-doodles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.94;
+}
+
+[data-theme="dark"] .mob-book__cover-art .tds-bk__cover-doodles {
+  opacity: 0.86;
+}
+
+/* Ensure mobile cover content floats above doodle art */
+.mob-book__cover .tds-bkp__cover-top,
+.mob-book__cover .tds-bkp__cover-title-box,
+.mob-book__cover .scrap-note-corner,
+.mob-book__cover .scrap-tape,
+.mob-book__cover .dcf-btn,
+.mob-book__cover .mob-book__cover-title {
+  position: relative;
+  z-index: 3;
 }
 
 .mob-book__sheet {
