@@ -9,8 +9,8 @@
   --tds-bk-ink: var(--ink, #181715);
   --tds-bk-soft: var(--ink-soft, #544d43);
   --tds-bk-accent: var(--accent, #ff5a26);
-  --tds-bk-cover: #201e1b;
-  --tds-bk-cover-ink: #fbf7ee;
+  --tds-bk-cover: var(--cover-bg, #201e1b);
+  --tds-bk-cover-ink: var(--cover-ink, #fbf7ee);
   width: min(100%, 1080px, calc((100svh - 175px) * 10 / 7 + 120px));
   margin-inline: auto;
   padding-inline: clamp(44px, 5.5vw, 72px);
@@ -23,10 +23,10 @@
 }
 
 [data-theme="dark"] .tds-bk {
-  --tds-bk-kraft: #28231d;
-  --tds-bk-kraft-ink: #f4f1ea;
-  --tds-bk-cover: #151519;
-  --tds-bk-cover-ink: #f4f1ea;
+  --tds-bk-kraft: var(--paper-warm);
+  --tds-bk-kraft-ink: var(--ink);
+  --tds-bk-cover: var(--paper);
+  --tds-bk-cover-ink: var(--ink);
 }
 
 .tds-bk:focus-visible .tds-bk__stage {
@@ -223,20 +223,20 @@
 
 [data-theme="dark"] .tds-bk__paper[data-paper="dots"] {
   background-image:
-    radial-gradient(rgba(244, 241, 234, 0.08) 0.9px, transparent 0.9px),
+    radial-gradient(rgba(246, 238, 223, 0.08) 0.9px, transparent 0.9px),
     radial-gradient(rgba(255, 138, 61, 0.08) 0.7px, transparent 0.7px);
 }
 
 [data-theme="dark"] .tds-bk__paper[data-paper="grid"] {
   background-image:
-    linear-gradient(to right, rgba(244, 241, 234, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(244, 241, 234, 0.07) 1px, transparent 1px);
+    linear-gradient(to right, rgba(246, 238, 223, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(246, 238, 223, 0.07) 1px, transparent 1px);
 }
 
 [data-theme="dark"] .tds-bk__paper[data-paper="ruled"] {
   background-image:
     linear-gradient(90deg, transparent calc(66 * var(--u)), rgba(255, 138, 61, 0.32) calc(66 * var(--u)), rgba(255, 138, 61, 0.32) calc(67.6 * var(--u)), transparent calc(67.6 * var(--u))),
-    repeating-linear-gradient(to bottom, transparent 0 calc(29 * var(--u)), rgba(244, 241, 234, 0.08) calc(29 * var(--u)) calc(30.4 * var(--u)));
+    repeating-linear-gradient(to bottom, transparent 0 calc(29 * var(--u)), rgba(246, 238, 223, 0.08) calc(29 * var(--u)) calc(30.4 * var(--u)));
 }
 
 .tds-bk__paper[data-paper="cover"] {
@@ -244,8 +244,8 @@
   color: var(--tds-bk-cover-ink);
   background-image:
     radial-gradient(rgba(255, 250, 240, 0.08) 1px, transparent 1px),
-    radial-gradient(rgba(255, 90, 38, 0.15) 1.5px, transparent 1.5px),
-    radial-gradient(circle at 80% 20%, rgba(255, 210, 63, 0.16), transparent 44%);
+    radial-gradient(rgba(255, 138, 61, 0.15) 1.5px, transparent 1.5px),
+    radial-gradient(circle at 80% 20%, rgba(255, 201, 60, 0.16), transparent 44%);
   background-size: 16px 16px, 29px 29px, 100% 100%;
   background-position: 0 0, 7px 11px, 0 0;
 }
@@ -449,6 +449,26 @@
   color: #181715;
 }
 
+[data-theme="dark"] .scrap-tab--orange {
+  background: #ff8a3d;
+  color: #14110f;
+}
+
+[data-theme="dark"] .scrap-tab--cream {
+  background: #2a2420;
+  color: #f6eedf;
+}
+
+[data-theme="dark"] .scrap-tab--sage {
+  background: #6ec6f0;
+  color: #14110f;
+}
+
+[data-theme="dark"] .scrap-tab--rose {
+  background: #ff6b8a;
+  color: #14110f;
+}
+
 .scrap-tab--right:hover {
   transform: translateX(calc(4 * var(--u))) rotate(0deg) !important;
 }
@@ -497,6 +517,22 @@
   bottom: calc(-6 * var(--u, 1px));
   right: calc(-14 * var(--u, 1px));
   transform: rotate(-20deg);
+}
+
+[data-theme="dark"] .scrap-tape {
+  background: rgba(255, 201, 60, 0.92);
+  border-top-color: rgba(20, 17, 15, 0.4);
+  border-bottom-color: rgba(20, 17, 15, 0.4);
+}
+
+[data-theme="dark"] .scrap-tape--orange {
+  background: rgba(255, 138, 61, 0.94);
+}
+
+[data-theme="dark"] .scrap-tape--kraft {
+  background: #1e1a17;
+  border-top-color: #3a322c;
+  border-bottom-color: #3a322c;
 }
 
 /* ---- Hanging Paperclip Note ---- */
@@ -659,6 +695,13 @@
   background: #201e1b;
   color: #fbf7ee;
   box-shadow: 0 calc(2.5 * var(--u)) 0 #181715;
+}
+
+[data-theme="dark"] .tds-bkp__cover-tap-hint {
+  border-color: #3a322c;
+  background: #1e1a17;
+  color: #f6eedf;
+  box-shadow: 0 calc(2.5 * var(--u)) 0 #3a322c;
 }
 
 .tds-bkp__arrow-doodle {

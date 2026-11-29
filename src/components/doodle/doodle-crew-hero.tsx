@@ -900,9 +900,6 @@ export function DoodleCrewHero() {
           <h1 id="hero-title" className="dch__headline">
             Leave a page in Aarush&apos;s slam book.
           </h1>
-          <p className="dch__lede">
-            Open the grunge scrapbook when you are ready to write, answer a few questions, tape in a photo, and seal your page for keeps.
-          </p>
           <div className="dch__actions">
             <Link className="dcf-btn is-solid dch__cta" href="/sign">
               <DoodleIcon kind="plane" />

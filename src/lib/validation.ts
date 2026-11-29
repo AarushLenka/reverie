@@ -1,17 +1,23 @@
 import "server-only";
 
 import { z } from "zod";
-import { IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/questions";
+import { IMAGE_TYPES, MAX_IMAGE_BYTES, questions } from "@/lib/questions";
 
-const storyAnswer = z.string().trim().max(2000, "Keep this answer to 2,000 characters.");
+const questionSchema = (question: (typeof questions)[number]) => {
+  const text = z.string().trim().max(question.maxLength, `Use ${question.maxLength.toLocaleString()} characters or fewer.`);
+  return question.required ? text.min(1, question.requiredMessage) : text.default("");
+};
+
+const nameQuestion = questions.find((question) => question.key === "name")!;
+const answerShape = Object.fromEntries(
+  questions
+    .filter((question) => question.key !== "name")
+    .map((question) => [question.key, questionSchema(question)]),
+);
 
 export const entrySchema = z.object({
-  name: z.string().trim().min(1, "Tell me your name.").max(100, "Use 100 characters or fewer."),
-  answers: z.object({
-    how_we_met: storyAnswer.min(1, "A little answer here, please."),
-    favourite_memory: storyAnswer.min(1, "A little answer here, please."),
-    unsaid_note: storyAnswer.default(""),
-  }).strict(),
+  name: z.string().trim().min(1, nameQuestion.requiredMessage).max(nameQuestion.maxLength, `Use ${nameQuestion.maxLength} characters or fewer.`),
+  answers: z.object(answerShape).strict(),
 }).strict();
 
 const attemptSchema = z.object({

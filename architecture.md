@@ -31,7 +31,7 @@ flowchart LR
 - `entries` stores the submitting name, versioned JSON answers, creation time, and a hash used for request idempotency. Every row also records the configured owner ID.
 - `entry_photos` stores at most one normalized WebP image per entry as `BYTEA`. A foreign key deletes the image when the entry is deleted.
 - `submission_attempts` holds a short-lived pending upload, a token hash, and an HMAC of the request IP for rate limiting. Submitted attempts clear the photo bytes and remain as content-free tombstones so retries cannot recreate an entry after owner deletion. Daily cleanup removes abandoned attempts after 24 hours and clears old IP digests.
-- `questionnaireVersion` is saved with every entry. Prompt wording and validation live in `src/lib/questions.ts`; future prompt changes must keep old versions readable and preserve their stored answers.
+- `questionnaireVersion` is saved with every entry. Version 2 prompts and validation live in `src/lib/questions.ts`; the owner shelf uses the saved version to display the original version 1 wording for existing entries. Future prompt changes must keep old versions readable and preserve their stored answers.
 
 ## Guest submission lifecycle
 

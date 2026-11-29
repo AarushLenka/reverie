@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { questionsForVersion } from "@/lib/questions";
 
 type EntrySummary = {
   id: string;
@@ -334,20 +335,16 @@ export function OwnerDashboard({ email }: { email: string | null }) {
                   </Button>
                 </div>
                 <dl className="entry-answers">
-                  <div>
-                    <dt>How did our paths cross?</dt>
-                    <dd>{answerText(selected.answers, "how_we_met")}</dd>
-                  </div>
-                  <div>
-                    <dt>What’s a favourite memory we share?</dt>
-                    <dd>{answerText(selected.answers, "favourite_memory")}</dd>
-                  </div>
-                  {typeof selected.answers.unsaid_note === "string" && selected.answers.unsaid_note.trim() ? (
-                    <div>
-                      <dt>Anything left unsaid?</dt>
-                      <dd>{selected.answers.unsaid_note}</dd>
-                    </div>
-                  ) : null}
+                  {questionsForVersion(selected.questionnaireVersion).map((question) => {
+                    const answer = selected.answers[question.key];
+                    if (!question.required && (typeof answer !== "string" || !answer.trim())) return null;
+                    return (
+                      <div key={question.key}>
+                        <dt>{question.label}</dt>
+                        <dd>{answerText(selected.answers, question.key)}</dd>
+                      </div>
+                    );
+                  })}
                 </dl>
                 {selected.photo ? (
                   <figure className="entry-photo">

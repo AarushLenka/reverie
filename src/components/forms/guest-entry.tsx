@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { PageFlipBook, type BookLeaf } from "@/components/tds/page-flip-book/PageFlipBook";
 import { DoodleArrowMark, DoodleIcon, MascotMedallion, PaperClipMark, type DoodleKind } from "@/components/doodle/doodle-marks";
@@ -11,12 +11,13 @@ import {
   IMAGE_TYPES,
   MAX_IMAGE_BYTES,
   questions,
+  questionPages,
   type AnswerKey,
   type GuestEntry as GuestEntryData,
   type Question,
 } from "@/lib/questions";
 
-const TOTAL_SPREADS = 7;
+const TOTAL_SPREADS = 8;
 const BINDER_HOLE_COUNT = 12;
 const TARGET_COMPRESSED_BYTES = Math.floor(MAX_IMAGE_BYTES * 0.94);
 
@@ -31,12 +32,13 @@ type EdgeTabSpec = {
 };
 
 const EDGE_TABS: EdgeTabSpec[] = [
-  { label: "YOU", topPercent: 14, rotateDeg: -2, color: "marigold", targetSpread: 1 },
-  { label: "MET", topPercent: 27, rotateDeg: 2.2, color: "orange", targetSpread: 2 },
-  { label: "VAULT", topPercent: 40, rotateDeg: -1.5, color: "cream", targetSpread: 3 },
-  { label: "NOTE", topPercent: 53, rotateDeg: 2, color: "sage", targetSpread: 4 },
-  { label: "SNAP", topPercent: 66, rotateDeg: -2.2, color: "rose", targetSpread: 5 },
-  { label: "SEAL", topPercent: 79, rotateDeg: 1.5, color: "marigold", targetSpread: 6 },
+  { label: "YOU", topPercent: 12, rotateDeg: -2, color: "marigold", targetSpread: 1 },
+  { label: "MET", topPercent: 24, rotateDeg: 2.2, color: "orange", targetSpread: 2 },
+  { label: "MEM", topPercent: 36, rotateDeg: -1.5, color: "cream", targetSpread: 3 },
+  { label: "KEEP", topPercent: 48, rotateDeg: 2, color: "sage", targetSpread: 4 },
+  { label: "SNAP", topPercent: 60, rotateDeg: -2.2, color: "rose", targetSpread: 5 },
+  { label: "AGAIN", topPercent: 72, rotateDeg: 1.5, color: "orange", targetSpread: 6 },
+  { label: "SEAL", topPercent: 84, rotateDeg: -1.5, color: "marigold", targetSpread: 7 },
 ];
 
 type PublicSettings = {
@@ -50,6 +52,26 @@ type SubmissionAttempt = {
   attemptToken: string;
   photoId?: string;
 };
+
+function questionValue(entry: GuestEntryData, key: Question["key"]) {
+  return key === "name" ? entry.name : entry.answers[key];
+}
+
+function questionPageForSpread(spread: number) {
+  if (spread >= 1 && spread <= 4) return spread - 1;
+  if (spread === 6) return 4;
+  return null;
+}
+
+function spreadForQuestion(question: Question) {
+  return question.page < 4 ? question.page + 1 : question.page + 2;
+}
+
+function questionError(question: Question, value: string) {
+  if (question.required && !value.trim()) return question.requiredMessage;
+  if (value.length > question.maxLength) return `Use ${question.maxLength.toLocaleString()} characters or fewer.`;
+  return "";
+}
 
 function bytesToHex(bytes: Uint8Array) {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -262,106 +284,144 @@ function LeftDoodleNote({
   );
 }
 
-function PromptPageContent({
-  question,
-  value,
+function QuestionPageContent({
+  pageIndex,
+  entry,
   error,
   disabled,
   idPrefix,
   onChange,
   onNext,
   onPrev,
-  showPrev,
 }: {
-  question: Question;
-  value: string;
-  error?: string;
+  pageIndex: number;
+  entry: GuestEntryData;
+  error: Record<string, string>;
   disabled?: boolean;
   idPrefix: string;
-  onChange: (value: string) => void;
+  onChange: (key: Question["key"], value: string) => void;
   onNext: () => void;
-  onPrev?: () => void;
-  showPrev?: boolean;
+  onPrev: () => void;
 }) {
-  const id = `${idPrefix}-answer-${question.key}`;
-  const descriptionId = `${id}-description`;
-  const errorId = `${id}-error`;
-  const describedBy = error ? `${descriptionId} ${errorId}` : descriptionId;
+  const page = questionPages[pageIndex];
+  if (!page) return null;
 
   return (
-    <div className="tds-bkp__form-zone" data-no-flip>
+    <div className="tds-bkp__form-zone tds-bkp__question-page" data-no-flip>
       <div className="scrap-prompt-banner">
         <span className="scrap-tape scrap-tape--tr scrap-tape--kraft" aria-hidden="true" />
-        <h2 className="tds-bkp__h tds-bkp__h--sm">{question.label}</h2>
+        <h2 className="tds-bkp__h tds-bkp__h--sm">{page.title}</h2>
       </div>
-      <p id={descriptionId} className="tds-bkp__p">
-        {question.description}
-      </p>
+      <div className="tds-bkp__question-fields">
+        {questions.filter((question) => question.page === pageIndex).map((question) => {
+          const value = question.key === "name" ? entry.name : entry.answers[question.key];
+          const fieldError = error[question.key];
+          const id = `${idPrefix}-answer-${question.key}`;
+          const descriptionId = `${id}-description`;
+          const errorId = `${id}-error`;
+          const describedBy = fieldError ? `${descriptionId} ${errorId}` : descriptionId;
 
-      <label className="tds-bkp__label" htmlFor={id}>
-        <span>{question.key === "name" ? "Your name" : "Your answer"}</span>
-        {!question.required ? <span>optional</span> : null}
-      </label>
-
-      {question.kind === "short" ? (
-        <input
-          id={id}
-          name={question.key}
-          className="tds-bkp__input"
-          type="text"
-          autoComplete="name"
-          maxLength={100}
-          required={question.required}
-          disabled={disabled}
-          value={value}
-          placeholder={question.placeholder}
-          aria-invalid={Boolean(error)}
-          aria-describedby={describedBy}
-          onChange={(event) => onChange(event.currentTarget.value)}
-        />
-      ) : (
-        <textarea
-          id={id}
-          name={question.key}
-          className="tds-bkp__textarea"
-          rows={5}
-          maxLength={2000}
-          required={question.required}
-          disabled={disabled}
-          value={value}
-          placeholder={question.placeholder}
-          aria-invalid={Boolean(error)}
-          aria-describedby={describedBy}
-          onChange={(event) => onChange(event.currentTarget.value)}
-        />
-      )}
-
-      <div className="tds-bkp__meta">
-        {error ? (
-          <p id={errorId} className="tds-bkp__err" role="alert">
-            {error}
-          </p>
-        ) : (
-          <span />
-        )}
-        <span className="tds-bkp__count">
-          {value.length} / {question.kind === "short" ? 100 : 2000}
-        </span>
+          return (
+            <div className={`tds-bkp__question-field tds-bkp__question-field--${question.kind}`} key={question.key}>
+              <div className="tds-bkp__field-heading">
+                <label htmlFor={id}>{question.label}</label>
+                {!question.required ? <span>optional</span> : null}
+              </div>
+              <p id={descriptionId} className="tds-bkp__field-description">{question.description}</p>
+              {question.kind === "short" ? (
+                <input
+                  id={id}
+                  name={question.key}
+                  className="tds-bkp__input"
+                  type="text"
+                  autoComplete={question.key === "name" ? "name" : "off"}
+                  maxLength={question.maxLength}
+                  required={question.required}
+                  disabled={disabled}
+                  value={value}
+                  placeholder={question.placeholder}
+                  aria-invalid={Boolean(fieldError)}
+                  aria-describedby={describedBy}
+                  onChange={(event) => onChange(question.key, event.currentTarget.value)}
+                />
+              ) : (
+                <textarea
+                  id={id}
+                  name={question.key}
+                  className="tds-bkp__textarea"
+                  rows={3}
+                  maxLength={question.maxLength}
+                  required={question.required}
+                  disabled={disabled}
+                  value={value}
+                  placeholder={question.placeholder}
+                  aria-invalid={Boolean(fieldError)}
+                  aria-describedby={describedBy}
+                  onChange={(event) => onChange(question.key, event.currentTarget.value)}
+                />
+              )}
+              <div className="tds-bkp__meta">
+                {fieldError ? (
+                  <p id={errorId} className="tds-bkp__err" role="alert">{fieldError}</p>
+                ) : (
+                  <span />
+                )}
+                <span className="tds-bkp__count">{value.length} / {question.maxLength}</span>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       <div className="tds-bkp__actions">
-        {showPrev && onPrev ? (
-          <button type="button" className="tds-bkp__mini-btn" onClick={onPrev} disabled={disabled}>
-            ← Back
-          </button>
-        ) : (
-          <span />
-        )}
+        <button type="button" className="tds-bkp__mini-btn" onClick={onPrev} disabled={disabled}>← Back</button>
         <button type="button" className="tds-bkp__next-btn" onClick={onNext} disabled={disabled}>
-          <span>Next →</span>
+          <span>Continue →</span>
         </button>
       </div>
     </div>
+  );
+}
+
+function AnswerReview({
+  entry,
+  photo,
+  onEditQuestion,
+  onEditPhoto,
+}: {
+  entry: GuestEntryData;
+  photo: File | null;
+  onEditQuestion: (question: Question) => void;
+  onEditPhoto: () => void;
+}) {
+  const photoReview = (
+    <div key="photo">
+      <dt>
+        Photo <button type="button" onClick={onEditPhoto}>Edit</button>
+      </dt>
+      <dd>{photo ? `✓ Photo attached (${Math.ceil(photo.size / 1024)} KB)` : "No photo added"}</dd>
+    </div>
+  );
+
+  return (
+    <dl className="tds-bkp__review">
+      {questions.map((question) => {
+        const value = questionValue(entry, question.key);
+        if (!question.required && !value.trim()) return null;
+        return (
+          <Fragment key={question.key}>
+            {question.key === "reunion_message" ? photoReview : null}
+            <div>
+              <dt>
+                {question.key === "name" ? "Name" : question.label}
+                <button type="button" onClick={() => onEditQuestion(question)}>Edit</button>
+              </dt>
+              <dd>{value || "Not filled in yet"}</dd>
+            </div>
+          </Fragment>
+        );
+      })}
+    </dl>
   );
 }
 
@@ -431,35 +491,25 @@ export function GuestEntry() {
   }
 
   function validateSpread(targetSpread: number): boolean {
-    const field =
-      targetSpread === 1
-        ? "name"
-        : targetSpread === 2
-          ? "how_we_met"
-          : targetSpread === 3
-            ? "favourite_memory"
-            : null;
-    if (!field) return true;
-    const raw = field === "name" ? entry.name : entry.answers[field];
-    const max = field === "name" ? 100 : 2000;
-    const message = !raw.trim()
-      ? field === "name"
-        ? "Tell Aarush your name."
-        : "Leave a little answer here before flipping."
-      : raw.length > max
-        ? `Use ${max.toLocaleString()} characters or fewer.`
-        : "";
-    if (!message) {
-      setErrors((current) => {
-        const next = { ...current };
-        delete next[field];
-        return next;
-      });
-      return true;
-    }
-    setErrors((current) => ({ ...current, [field]: message }));
+    const pageIndex = questionPageForSpread(targetSpread);
+    if (pageIndex === null) return true;
+    const pageQuestions = questions.filter((question) => question.page === pageIndex);
+    const pageErrors = Object.fromEntries(
+      pageQuestions
+        .map((question) => [question.key, questionError(question, questionValue(entry, question.key))])
+        .filter(([, message]) => Boolean(message)),
+    ) as Record<string, string>;
+
+    setErrors((current) => {
+      const next = { ...current };
+      for (const question of pageQuestions) delete next[question.key];
+      return { ...next, ...pageErrors };
+    });
+
+    const firstInvalid = pageQuestions.find((question) => pageErrors[question.key]);
+    if (!firstInvalid) return true;
     const prefix = isMobile ? "mob" : "desk";
-    window.requestAnimationFrame(() => document.getElementById(`${prefix}-answer-${field}`)?.focus());
+    window.requestAnimationFrame(() => document.getElementById(`${prefix}-answer-${firstInvalid.key}`)?.focus());
     return false;
   }
 
@@ -516,17 +566,23 @@ export function GuestEntry() {
 
   async function submitEntry() {
     if (status === "submitting" || status === "success" || photoBusy) return;
-    const nextErrors: Record<string, string> = {};
-    if (!entry.name.trim()) nextErrors.name = "Tell Aarush your name.";
-    if (!entry.answers.how_we_met.trim()) nextErrors.how_we_met = "Leave a little answer here.";
-    if (!entry.answers.favourite_memory.trim()) nextErrors.favourite_memory = "Leave a little answer here.";
+    const nextErrors = Object.fromEntries(
+      questions
+        .map((question) => [question.key, questionError(question, questionValue(entry, question.key))])
+        .filter(([, message]) => Boolean(message)),
+    ) as Record<string, string>;
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length) {
       setStatus("error");
-      setStatusMessage("Fill in the blank pages before sealing yours.");
-      const firstMissing = nextErrors.name ? 1 : nextErrors.how_we_met ? 2 : 3;
-      setSpread(firstMissing);
+      setStatusMessage("Check the required answers before sealing your page.");
+      const firstInvalid = questions.find((question) => nextErrors[question.key]);
+      if (firstInvalid) {
+        const targetSpread = spreadForQuestion(firstInvalid);
+        setSpread(targetSpread);
+        const prefix = isMobile ? "mob" : "desk";
+        window.requestAnimationFrame(() => document.getElementById(`${prefix}-answer-${firstInvalid.key}`)?.focus());
+      }
       return;
     }
     if (!settings?.available || !settings.submissions_open) {
@@ -610,20 +666,19 @@ export function GuestEntry() {
 
   const formatBookStatus = (s: number) => {
     if (s === 0) return "Cover · Click or drag";
-    if (s === 7) return "Back cover";
-    return `Spread ${s} of 6`;
+    if (s === 8) return "Back cover";
+    return `Spread ${s} of 7`;
   };
 
   const leaves: BookLeaf[] = [
     {
       front: (
         <ScrapFace paper="cover" holesSide="left" cover>
-          <span className="scrap-tape scrap-tape--tr scrap-tape--orange" aria-hidden="true" />
-          <span className="scrap-tape scrap-tape--br" aria-hidden="true" />
           <span className="tds-bkp__cover-top">Aarush&apos;s slam book</span>
 
           <div className="tds-bkp__cover-title-box">
-            <span className="scrap-tape scrap-tape--tl" aria-hidden="true" />
+            <span className="scrap-tape scrap-tape--tl scrap-tape--orange" aria-hidden="true" />
+            <span className="scrap-tape scrap-tape--br" aria-hidden="true" />
             <h2 className="tds-bkp__cover-title">REVERIE</h2>
             <p className="tds-bkp__cover-sub">doodles, stories &amp; keepsakes</p>
           </div>
@@ -673,26 +728,27 @@ export function GuestEntry() {
     {
       front: (
         <ScrapFace paper="ruled" holesSide="left" tab={EDGE_TABS[0]} tabSide="right" onTabClick={setSpread}>
-          <PromptPageContent
-            question={questions[0]}
-            value={entry.name}
-            error={errors.name}
+          <QuestionPageContent
+            pageIndex={0}
+            entry={entry}
+            error={errors}
             disabled={status === "submitting" || status === "success"}
             idPrefix="desk"
-            onChange={(value) => updateEntry("name", value)}
+            onChange={updateEntry}
             onNext={() => nextFrom(1)}
+            onPrev={() => prevFrom(1)}
           />
         </ScrapFace>
       ),
       back: (
         <LeftDoodleNote
           doodle="plane"
-          heading="Where it all started."
-          hint="Five years ago, last week, or by pure accident. Write the origin story."
+          heading="The first hello."
+          hint="Where did our story start? Leave a detail I can picture."
           paper="grid"
           cardRotate={-1.6}
-          badge="origin!"
-          tab={EDGE_TABS[0]}
+          badge="chapter one"
+          tab={EDGE_TABS[1]}
           onTabClick={setSpread}
           onPrev={() => prevFrom(2)}
         />
@@ -701,26 +757,27 @@ export function GuestEntry() {
     {
       front: (
         <ScrapFace paper="dots" holesSide="left" tab={EDGE_TABS[1]} tabSide="right" onTabClick={setSpread}>
-          <PromptPageContent
-            question={questions[1]}
-            value={entry.answers.how_we_met}
-            error={errors.how_we_met}
+          <QuestionPageContent
+            pageIndex={1}
+            entry={entry}
+            error={errors}
             disabled={status === "submitting" || status === "success"}
             idPrefix="desk"
-            onChange={(value) => updateEntry("how_we_met", value)}
+            onChange={updateEntry}
             onNext={() => nextFrom(2)}
+            onPrev={() => prevFrom(2)}
           />
         </ScrapFace>
       ),
       back: (
         <LeftDoodleNote
           doodle="star"
-          heading="One for the vault."
-          hint="Late-night snacks, chaotic trips, inside jokes. The small details age best."
+          heading="A small surprise."
+          hint="Tell me what surprised you about me after we first met, then a memory that still makes you smile."
           paper="ruled"
           cardRotate={1.5}
-          badge="core mem"
-          tab={EDGE_TABS[1]}
+          badge="little details"
+          tab={EDGE_TABS[2]}
           onTabClick={setSpread}
           onPrev={() => prevFrom(3)}
         />
@@ -729,26 +786,27 @@ export function GuestEntry() {
     {
       front: (
         <ScrapFace paper="grid" holesSide="left" tab={EDGE_TABS[2]} tabSide="right" onTabClick={setSpread}>
-          <PromptPageContent
-            question={questions[2]}
-            value={entry.answers.favourite_memory}
-            error={errors.favourite_memory}
+          <QuestionPageContent
+            pageIndex={2}
+            entry={entry}
+            error={errors}
             disabled={status === "submitting" || status === "success"}
             idPrefix="desk"
-            onChange={(value) => updateEntry("favourite_memory", value)}
+            onChange={updateEntry}
             onNext={() => nextFrom(3)}
+            onPrev={() => prevFrom(3)}
           />
         </ScrapFace>
       ),
       back: (
         <LeftDoodleNote
           doodle="sparkle"
-          heading="Margin doodles."
-          hint="Zero pressure on this one. Leave a note, a roast, or flip straight ahead."
+          heading="Keep something close."
+          hint="Leave me an anchor for our friendship, and a song to play when I miss you."
           paper="kraft"
           cardRotate={-1.8}
-          badge="no rush"
-          tab={EDGE_TABS[2]}
+          badge="keep close"
+          tab={EDGE_TABS[3]}
           onTabClick={setSpread}
           onPrev={() => prevFrom(4)}
         />
@@ -757,33 +815,38 @@ export function GuestEntry() {
     {
       front: (
         <ScrapFace paper="ruled" holesSide="left" tab={EDGE_TABS[3]} tabSide="right" onTabClick={setSpread}>
-          <PromptPageContent
-            question={questions[3]}
-            value={entry.answers.unsaid_note}
-            error={errors.unsaid_note}
+          <QuestionPageContent
+            pageIndex={3}
+            entry={entry}
+            error={errors}
             disabled={status === "submitting" || status === "success"}
             idPrefix="desk"
-            onChange={(value) => updateEntry("unsaid_note", value)}
+            onChange={updateEntry}
             onNext={() => nextFrom(4)}
+            onPrev={() => prevFrom(4)}
           />
         </ScrapFace>
       ),
       back: (
-        <ScrapFace paper="dots" holesSide="right" tab={EDGE_TABS[3]} tabSide="left" onTabClick={setSpread}>
+        <ScrapFace paper="dots" holesSide="right" tab={EDGE_TABS[4]} tabSide="left" onTabClick={setSpread}>
           <div className="tds-bkp__aside">
             <div className={`tds-bkp__polaroid${photoPreview ? " has-photo" : ""}`}>
               <span className="scrap-tape scrap-tape--tl scrap-tape--orange" aria-hidden="true" />
               <span className="scrap-tape scrap-tape--br" aria-hidden="true" />
               <span className="tds-bkp__tape" aria-hidden="true" />
               {photoPreview ? (
-                <img src={photoPreview} alt="Preview of your selected photo" />
+                <img src={photoPreview} alt="Your selected photo, pinned in the left Polaroid" />
+              ) : photoBusy ? (
+                <div className="tds-bkp__polaroid-empty">
+                  <span>Preparing your photo…</span>
+                </div>
               ) : (
                 <div className="tds-bkp__polaroid-empty">
                   <DoodleIcon kind="heart" size={28} />
                   <span>Tape a photo here</span>
                 </div>
               )}
-              <p>{photo ? `${Math.ceil(photo.size / 1024)} KB · ready` : "optional Polaroid"}</p>
+              <p>{photo ? `${Math.ceil(photo.size / 1024)} KB · pinned on the left` : "optional Polaroid"}</p>
             </div>
             <div className="tds-bkp__page-nav" data-no-flip>
               <button type="button" className="tds-bkp__mini-btn" onClick={() => prevFrom(5)}>
@@ -838,70 +901,56 @@ export function GuestEntry() {
             <div className="tds-bkp__actions">
               <span />
               <button type="button" className="tds-bkp__next-btn" onClick={() => nextFrom(5)} disabled={status === "submitting" || photoBusy}>
-                <span>{photoBusy ? "Compressing…" : "Review page →"}</span>
+                <span>{photoBusy ? "Compressing…" : "Continue →"}</span>
               </button>
             </div>
           </div>
         </ScrapFace>
       ),
       back: (
-        <ScrapFace paper="grid" holesSide="right" tab={EDGE_TABS[4]} tabSide="left" onTabClick={setSpread}>
+        <LeftDoodleNote
+          doodle="heart"
+          heading="Until the next hello."
+          hint="Leave a note for the day we find our way back to each other."
+          paper="grid"
+          cardRotate={-1.2}
+          badge="save for later"
+          tab={EDGE_TABS[5]}
+          onTabClick={setSpread}
+          onPrev={() => prevFrom(6)}
+        />
+      ),
+    },
+    {
+      front: (
+        <ScrapFace paper="ruled" holesSide="left" tab={EDGE_TABS[5]} tabSide="right" onTabClick={setSpread}>
+          <QuestionPageContent
+            pageIndex={4}
+            entry={entry}
+            error={errors}
+            disabled={status === "submitting" || status === "success"}
+            idPrefix="desk"
+            onChange={updateEntry}
+            onNext={() => nextFrom(6)}
+            onPrev={() => prevFrom(6)}
+          />
+        </ScrapFace>
+      ),
+      back: (
+        <ScrapFace paper="grid" holesSide="right" tab={EDGE_TABS[6]} tabSide="left" onTabClick={setSpread}>
           <div className="tds-bkp__form-zone tds-bkp__review-wrap" data-no-flip>
             <div className="scrap-clip-card" style={{ marginTop: "calc(4 * var(--u))", transform: "rotate(1.1deg)" }}>
               <PaperClipMark className="scrap-clip-svg" />
               <h3 className="tds-bkp__h tds-bkp__h--sm">Your page, as kept.</h3>
             </div>
-            <dl className="tds-bkp__review">
-              <div>
-                <dt>
-                  Name{" "}
-                  <button type="button" onClick={() => setSpread(1)}>
-                    Edit
-                  </button>
-                </dt>
-                <dd>{entry.name || "Not filled in yet"}</dd>
-              </div>
-              <div>
-                <dt>
-                  How you met{" "}
-                  <button type="button" onClick={() => setSpread(2)}>
-                    Edit
-                  </button>
-                </dt>
-                <dd>{entry.answers.how_we_met || "Not filled in yet"}</dd>
-              </div>
-              <div>
-                <dt>
-                  Favourite memory{" "}
-                  <button type="button" onClick={() => setSpread(3)}>
-                    Edit
-                  </button>
-                </dt>
-                <dd>{entry.answers.favourite_memory || "Not filled in yet"}</dd>
-              </div>
-              {entry.answers.unsaid_note.trim() ? (
-                <div>
-                  <dt>
-                    Anything left unsaid{" "}
-                    <button type="button" onClick={() => setSpread(4)}>
-                      Edit
-                    </button>
-                  </dt>
-                  <dd>{entry.answers.unsaid_note}</dd>
-                </div>
-              ) : null}
-              <div>
-                <dt>
-                  Photo{" "}
-                  <button type="button" onClick={() => setSpread(5)}>
-                    Edit
-                  </button>
-                </dt>
-                <dd>{photo ? `✓ Photo attached (${Math.ceil(photo.size / 1024)} KB)` : "No photo added"}</dd>
-              </div>
-            </dl>
+            <AnswerReview
+              entry={entry}
+              photo={photo}
+              onEditQuestion={(question) => setSpread(spreadForQuestion(question))}
+              onEditPhoto={() => setSpread(5)}
+            />
             <div className="tds-bkp__page-nav">
-              <button type="button" className="tds-bkp__mini-btn" onClick={() => prevFrom(6)}>
+              <button type="button" className="tds-bkp__mini-btn" onClick={() => prevFrom(7)}>
                 ← Back
               </button>
             </div>
@@ -911,7 +960,7 @@ export function GuestEntry() {
     },
     {
       front: (
-        <ScrapFace paper="dots" holesSide="left" tab={EDGE_TABS[5]} tabSide="right" onTabClick={setSpread}>
+        <ScrapFace paper="dots" holesSide="left" tab={EDGE_TABS[6]} tabSide="right" onTabClick={setSpread}>
           <div className="tds-bkp__form-zone tds-bkp__seal" data-no-flip>
             {status === "success" ? (
               <>
@@ -928,7 +977,7 @@ export function GuestEntry() {
                   <Link className="tds-bkp__mini-btn" href="/">
                     Back home
                   </Link>
-                  <button type="button" className="tds-bkp__next-btn" onClick={() => setSpread(7)}>
+                  <button type="button" className="tds-bkp__next-btn" onClick={() => setSpread(8)}>
                     Close book →
                   </button>
                 </div>
@@ -942,7 +991,7 @@ export function GuestEntry() {
                 <p className="tds-bkp__p">Once sent, your page goes straight to Aarush&apos;s private shelf. Nothing is ever shown publicly.</p>
                 {Object.keys(errors).length > 0 ? (
                   <p className="tds-bkp__err" role="alert">
-                    A couple of pages are still blank. Click Edit on the left page to finish them.
+                    Some answers need a second look before you seal the page.
                   </p>
                 ) : null}
                 {!settings?.available ? (
@@ -973,7 +1022,7 @@ export function GuestEntry() {
             <p className="tds-bkp__cover-sub">Aarush&apos;s slam book</p>
           </div>
           <div className="tds-bkp__cover-foot">
-            <button type="button" className="tds-bkp__cover-open" onClick={() => setSpread(6)}>
+            <button type="button" className="tds-bkp__cover-open" onClick={() => setSpread(7)}>
               ← Open again
             </button>
             <Link className="tds-bkp__cover-link" href="/">
@@ -998,10 +1047,10 @@ export function GuestEntry() {
       return (
         <div className="mob-book__cover">
           {renderMobileSpiral()}
-          <span className="scrap-tape scrap-tape--tr scrap-tape--orange" aria-hidden="true" />
-          <span className="scrap-tape scrap-tape--br" aria-hidden="true" />
           <span className="tds-bkp__cover-top">Aarush&apos;s slam book</span>
           <div className="tds-bkp__cover-title-box">
+            <span className="scrap-tape scrap-tape--tl scrap-tape--orange" aria-hidden="true" />
+            <span className="scrap-tape scrap-tape--br" aria-hidden="true" />
             <h2 className="mob-book__cover-title">REVERIE</h2>
             <p className="tds-bkp__cover-sub">doodles, stories &amp; keepsakes</p>
           </div>
@@ -1013,26 +1062,25 @@ export function GuestEntry() {
       );
     }
 
-    if (spread >= 1 && spread <= 4) {
-      const q = questions[spread - 1];
-      const val = spread === 1 ? entry.name : entry.answers[q.key as AnswerKey];
+    const pageIndex = questionPageForSpread(spread);
+    if (pageIndex !== null) {
+      const tabIndex = spread === 6 ? 5 : spread - 1;
       return (
         <div className="mob-book__sheet">
           {renderMobileSpiral()}
           <span className="scrap-tape scrap-tape--tr scrap-tape--orange" aria-hidden="true" />
           <span className="scrap-tape scrap-tape--br" aria-hidden="true" />
-          <span className="mob-book__tab">{EDGE_TABS[spread - 1].label}</span>
+          <span className="mob-book__tab">{EDGE_TABS[tabIndex].label}</span>
           {spread === 1 ? <p className="mob-book__welcome">{welcomeCopy}</p> : null}
-          <PromptPageContent
-            question={q}
-            value={val}
-            error={errors[q.key]}
+          <QuestionPageContent
+            pageIndex={pageIndex}
+            entry={entry}
+            error={errors}
             disabled={status === "submitting" || status === "success"}
             idPrefix="mob"
-            onChange={(value) => updateEntry(q.key, value)}
+            onChange={updateEntry}
             onNext={() => nextFrom(spread)}
             onPrev={() => prevFrom(spread)}
-            showPrev
           />
         </div>
       );
@@ -1091,7 +1139,7 @@ export function GuestEntry() {
       );
     }
 
-    if (spread === 6) {
+    if (spread === 7) {
       return (
         <div className="mob-book__sheet">
           {renderMobileSpiral()}
@@ -1115,42 +1163,14 @@ export function GuestEntry() {
               <div className="scrap-prompt-banner">
                 <h2 className="mob-book__h">Review &amp; seal your page.</h2>
               </div>
-              <dl className="tds-bkp__review">
-                <div>
-                  <dt>
-                    Name <button type="button" onClick={() => setSpread(1)}>Edit</button>
-                  </dt>
-                  <dd>{entry.name || "Not filled in yet"}</dd>
-                </div>
-                <div>
-                  <dt>
-                    How you met <button type="button" onClick={() => setSpread(2)}>Edit</button>
-                  </dt>
-                  <dd>{entry.answers.how_we_met || "Not filled in yet"}</dd>
-                </div>
-                <div>
-                  <dt>
-                    Favourite memory <button type="button" onClick={() => setSpread(3)}>Edit</button>
-                  </dt>
-                  <dd>{entry.answers.favourite_memory || "Not filled in yet"}</dd>
-                </div>
-                {entry.answers.unsaid_note.trim() ? (
-                  <div>
-                    <dt>
-                      Anything left unsaid <button type="button" onClick={() => setSpread(4)}>Edit</button>
-                    </dt>
-                    <dd>{entry.answers.unsaid_note}</dd>
-                  </div>
-                ) : null}
-                <div>
-                  <dt>
-                    Photo <button type="button" onClick={() => setSpread(5)}>Edit</button>
-                  </dt>
-                  <dd>{photo ? `✓ Photo attached (${Math.ceil(photo.size / 1024)} KB)` : "No photo added"}</dd>
-                </div>
-              </dl>
+              <AnswerReview
+                entry={entry}
+                photo={photo}
+                onEditQuestion={(question) => setSpread(spreadForQuestion(question))}
+                onEditPhoto={() => setSpread(5)}
+              />
               <div className="tds-bkp__actions">
-                <button type="button" className="tds-bkp__mini-btn" onClick={() => prevFrom(6)}>
+                <button type="button" className="tds-bkp__mini-btn" onClick={() => prevFrom(7)}>
                   ← Back
                 </button>
                 <button type="button" className="tds-bkp__send-btn" onClick={() => void submitEntry()} disabled={!canSubmit}>
@@ -1172,7 +1192,7 @@ export function GuestEntry() {
           <h2 className="mob-book__cover-title">Until next time.</h2>
           <p className="tds-bkp__cover-sub">Aarush&apos;s slam book</p>
         </div>
-        <button type="button" className="dcf-btn rev-btn-sunny" onClick={() => setSpread(6)}>
+        <button type="button" className="dcf-btn rev-btn-sunny" onClick={() => setSpread(7)}>
           ← Open again
         </button>
       </div>

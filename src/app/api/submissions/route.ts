@@ -3,7 +3,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { database } from "@/lib/database";
 import { isAppConfigured } from "@/lib/env";
 import { clientIpDigest, digestMatches, originIsAllowed, privateJson, readBoundedJson, tokenDigest } from "@/lib/http";
-import { QUESTIONNAIRE_VERSION } from "@/lib/questions";
+import { MAX_SUBMISSION_BYTES, QUESTIONNAIRE_VERSION } from "@/lib/questions";
 import { submissionSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
   if (!originIsAllowed(request)) return privateJson({ error: "This request could not be accepted." }, 403);
   if (!isAppConfigured()) return privateJson({ error: "Reverie is not ready to receive pages yet." }, 503);
 
-  const parsedBody = await readBoundedJson(request, 24 * 1024);
+  const parsedBody = await readBoundedJson(request, MAX_SUBMISSION_BYTES);
   const parsed = submissionSchema.safeParse(parsedBody.value);
   if (!parsedBody.ok || !parsed.success) return privateJson({ error: "Check the required answers and try again." }, 400);
   const input = parsed.data;

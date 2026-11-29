@@ -30,8 +30,8 @@ This plan records the shipped code and the external setup needed to activate it.
 
 **Status: complete**
 
-- Use the short starter prompts adapted from the linked repo: name, how we met, favourite shared memory, optional unsaid note.
-- Keep prompt definitions and questionnaire version together in `src/lib/questions.ts`.
+- Keep questionnaire version 2 in `src/lib/questions.ts`: name, birthday, how we met, optional first impressions, optional surprising fact about Aarush, favourite shared memory, optional reminder about the friendship, song recommendation, photo, reunion-day message, and optional social handle.
+- Keep version 1 prompt wording available so existing entries remain readable in the owner shelf.
 - Add required-field validation, preserved in-memory answers across pages, one optional photo, review, submit state, and receipt.
 - Keep incomplete text and photo drafts in the open browser tab only. Submitted data goes to the private cloud database.
 

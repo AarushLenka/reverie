@@ -8,6 +8,7 @@
   --paper-light: #fffdf8;
   --ink: #181715;
   --ink-soft: #544d43;
+  --ink-muted: #726a60;
   --line: rgba(24, 23, 21, 0.18);
   --accent: #ff5a26;
   --accent-deep: #b83712;
@@ -20,6 +21,8 @@
   --notice-err-ink: #6f2018;
   --notice-ok-bg: #edf6ee;
   --notice-ok-ink: #214a2c;
+  --cover-bg: #201e1b;
+  --cover-ink: #fbf7ee;
   --display: "Fraunces", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   --sans: "Plus Jakarta Sans", "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
   --book-font: var(--font-covered-by-your-grace), "Covered By Your Grace", "Bradley Hand", "Segoe Print", "Chalkboard SE", cursive, sans-serif;
@@ -34,23 +37,26 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --paper: #0f0f12;
-  --paper-warm: #17171c;
-  --paper-light: #1b1b21;
-  --ink: #f4f1ea;
-  --ink-soft: #c4bdb2;
-  --line: rgba(244, 241, 234, 0.2);
+  --paper: #14110f;
+  --paper-warm: #1e1a17;
+  --paper-light: #2a2420;
+  --ink: #f6eedf;
+  --ink-soft: #b8ac9c;
+  --ink-muted: #857a6d;
+  --line: #3a322c;
   --accent: #ff8a3d;
-  --accent-deep: #ff9f5a;
-  --marigold: #ffd23f;
-  --sage: #7fd494;
-  --rose: #ff7a93;
-  --field-bg: #121216;
-  --notice-quiet-bg: #262218;
-  --notice-err-bg: #2e1918;
-  --notice-err-ink: #ffb6ad;
-  --notice-ok-bg: #16291c;
-  --notice-ok-ink: #9fe4b0;
+  --accent-deep: #e5483f;
+  --marigold: #ffc93c;
+  --sage: #6ec6f0;
+  --rose: #ff6b8a;
+  --field-bg: #2a2420;
+  --notice-quiet-bg: #1e1a17;
+  --notice-err-bg: #1e1a17;
+  --notice-err-ink: #e5483f;
+  --notice-ok-bg: #1e1a17;
+  --notice-ok-ink: #6ec6f0;
+  --cover-bg: #14110f;
+  --cover-ink: #f6eedf;
 }
 
 @theme inline {
@@ -158,10 +164,7 @@ button:disabled {
 }
 
 [data-theme="dark"] .rev-page {
-  background:
-    radial-gradient(circle at 18% 12%, rgba(255, 210, 63, 0.06), transparent 38%),
-    radial-gradient(circle at 84% 18%, rgba(255, 138, 61, 0.07), transparent 36%),
-    var(--paper);
+  background: var(--paper);
 }
 
 .rev-float-tools {
@@ -267,6 +270,7 @@ button:disabled {
   place-items: center;
   overflow: hidden;
   padding: clamp(58px, 6vw, 72px) clamp(16px, 4vw, 48px) clamp(24px, 3.5vw, 40px);
+  font-family: var(--book-font);
   background:
     radial-gradient(circle at 18% 12%, rgba(255, 210, 63, 0.16), transparent 36%),
     radial-gradient(circle at 84% 18%, rgba(255, 90, 38, 0.09), transparent 34%),
@@ -274,10 +278,7 @@ button:disabled {
 }
 
 [data-theme="dark"] .dch.dch--solo {
-  background:
-    radial-gradient(circle at 18% 12%, rgba(255, 210, 63, 0.06), transparent 38%),
-    radial-gradient(circle at 84% 18%, rgba(255, 138, 61, 0.08), transparent 36%),
-    var(--paper);
+  background: var(--paper);
 }
 
 .dch__corner-tools {
@@ -593,13 +594,13 @@ button:disabled {
 .dch__hint {
   margin: 4px 0 0;
   text-align: center;
-  color: var(--ink-soft);
+  color: var(--ink-muted);
   font-size: 12.5px;
   font-weight: 600;
 }
 
 .dch__copy {
-  margin-top: clamp(14px, 2.2vw, 22px);
+  margin-top: clamp(10px, 1.6vw, 16px);
   max-width: 680px;
   text-align: center;
   display: flex;
@@ -609,22 +610,13 @@ button:disabled {
 
 .dch__headline {
   margin: 0;
-  font: 700 clamp(30px, 4.2vw, 52px) / 1.04 var(--display);
+  font: 700 clamp(30px, 4.2vw, 52px) / 1.08 var(--book-font);
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
-.dch__lede {
-  margin: 12px 0 0;
-  max-width: 54ch;
-  color: var(--ink-soft);
-  font-size: clamp(15px, 1.4vw, 17.5px);
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-
 .dch__actions {
-  margin-top: 22px;
+  margin-top: clamp(14px, 2vw, 20px);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -1128,12 +1120,12 @@ button:disabled {
   padding: 32px 22px 28px 28px;
   border: 2.5px solid var(--ink);
   border-radius: 6px 16px 16px 6px;
-  background-color: #201e1b;
+  background-color: var(--cover-bg);
   background-image:
     radial-gradient(rgba(255, 250, 240, 0.08) 1px, transparent 1px),
-    radial-gradient(rgba(255, 90, 38, 0.14) 1.5px, transparent 1.5px);
+    radial-gradient(rgba(255, 138, 61, 0.14) 1.5px, transparent 1.5px);
   background-size: 16px 16px, 29px 29px;
-  color: #fbf7ee;
+  color: var(--cover-ink);
   box-shadow: 4px 4px 0 var(--paper-warm), 6.5px 6.5px 0 var(--ink);
   display: flex;
   flex-direction: column;
@@ -1333,6 +1325,12 @@ button:disabled {
 .button--outline {
   background: var(--paper-light);
   color: var(--ink);
+}
+
+[data-theme="dark"] .mob-book__sheet {
+  background-image:
+    linear-gradient(90deg, transparent 22px, rgba(255, 138, 61, 0.22) 22px, rgba(255, 138, 61, 0.22) 23.5px, transparent 23.5px),
+    radial-gradient(var(--line) 0.8px, transparent 0.8px);
 }
 
 .button--accent {

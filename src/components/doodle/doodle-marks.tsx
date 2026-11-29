@@ -3,12 +3,12 @@ import type { CSSProperties } from "react";
 export type DoodleKind = "flame" | "sandwich" | "star" | "heart" | "bolt" | "sparkle" | "spiral" | "plane";
 
 const ACCENT = {
-  flame: "#ff7a1a",
-  flameCore: "#ffd23f",
-  gold: "#ffd23f",
-  heart: "#ff5c7a",
+  flame: "#ff8a3d",
+  flameCore: "#ffc93c",
+  gold: "#ffc93c",
+  heart: "#ff6b8a",
   bread: "#f2c48d",
-  leaf: "#5fb247",
+  leaf: "#6ec6f0",
 };
 
 /** Each doodle lives in a 32-unit box centred on (0, 0). */

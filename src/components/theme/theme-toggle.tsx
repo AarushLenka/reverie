@@ -44,7 +44,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
         {isDark ? (
           <>
-            <circle cx="12" cy="12" r="4.2" fill="#ffd23f" stroke="currentColor" strokeWidth="2" />
+            <circle cx="12" cy="12" r="4.2" fill="#ffc93c" stroke="currentColor" strokeWidth="2" />
             <path
               d="M12 2.5v2.3M12 19.2v2.3M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.3M19.2 12h2.3M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"
               fill="none"
@@ -56,7 +56,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
         ) : (
           <path
             d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10Z"
-            fill="#ffd23f"
+            fill="#ffc93c"
             stroke="currentColor"
             strokeWidth="2"
             strokeLinejoin="round"
