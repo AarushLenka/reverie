@@ -818,6 +818,10 @@ button:disabled {
   scrollbar-width: thin;
 }
 
+.tds-bk .tds-bkp__question-fields {
+  padding-inline: 8px;
+}
+
 .tds-bkp__question-field {
   display: flex;
   flex: 0 0 auto;
