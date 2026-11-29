@@ -1,4 +1,4 @@
-export const QUESTIONNAIRE_VERSION = 2;
+export const QUESTIONNAIRE_VERSION = 3;
 export const MAX_PHOTOS = 1;
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 export const MAX_SUBMISSION_BYTES = 64 * 1024;
@@ -8,6 +8,18 @@ const questionsV1 = [
   { key: "how_we_met", label: "How did our paths cross?", required: true },
   { key: "favourite_memory", label: "What’s a favourite memory we share?", required: true },
   { key: "unsaid_note", label: "Anything left unsaid?", required: false },
+] as const;
+
+const questionsV2 = [
+  { key: "birthday", label: "When’s your birthday?", required: true },
+  { key: "how_we_met", label: "How did we meet?", required: true },
+  { key: "first_impressions", label: "What was your first impression of me?", required: false },
+  { key: "surprising_fact", label: "What’s something about me you’d never have guessed when we first met?", required: false },
+  { key: "favourite_memory", label: "What’s a favourite memory we share?", required: true },
+  { key: "remember_us", label: "What’s one thing you want me to remember about us?", required: false },
+  { key: "song_recommendation", label: "What song would you recommend I hear?", required: true },
+  { key: "reunion_message", label: "What should I read the day we meet again?", required: true },
+  { key: "social_media", label: "Where can I find you to keep in touch?", required: false },
 ] as const;
 
 export const questions = [
@@ -25,7 +37,7 @@ export const questions = [
   {
     key: "birthday",
     label: "When’s your birthday?",
-    description: "Day and month are enough. No year needed.",
+    description: "",
     placeholder: "e.g. 12 August",
     required: true,
     requiredMessage: "Add your birthday, please.",
@@ -58,7 +70,7 @@ export const questions = [
   {
     key: "surprising_fact",
     label: "What’s something about me you’d never have guessed when we first met?",
-    description: "Think of something you learned about me later on.",
+    description: "",
     placeholder: "I never would have guessed that you…",
     required: false,
     requiredMessage: "",
@@ -101,11 +113,11 @@ export const questions = [
   },
   {
     key: "reunion_message",
-    label: "What should I read the day we meet again?",
-    description: "Write it for the next time our paths cross.",
-    placeholder: "When we meet again, remember…",
+    label: "Leave me a note for a few years from now.",
+    description: "",
+    placeholder: "A few years from now, I hope you remember…",
     required: true,
-    requiredMessage: "Leave a message for the day we meet again.",
+    requiredMessage: "Leave a note for a few years from now.",
     kind: "story",
     maxLength: 2000,
     page: 4,
@@ -128,7 +140,7 @@ export const questionPages = [
   { title: "The beginning" },
   { title: "Things I learned" },
   { title: "Keep close" },
-  { title: "Until we meet again" },
+  { title: "A few years from now" },
 ] as const;
 
 export type Question = (typeof questions)[number];
@@ -140,6 +152,7 @@ type QuestionSummary = { key: string; label: string; required: boolean };
 
 export function questionsForVersion(version: number): readonly QuestionSummary[] {
   if (version === 1) return questionsV1;
+  if (version === 2) return questionsV2;
   if (version === QUESTIONNAIRE_VERSION) return questions.filter((question) => question.key !== "name");
   return [];
 }

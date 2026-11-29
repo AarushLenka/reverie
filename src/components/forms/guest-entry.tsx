@@ -162,7 +162,7 @@ async function compressPhoto(file: File): Promise<File> {
       }
     }
 
-    throw new Error("This image could not be compressed small enough. Try another photo.");
+    throw new Error("This photo is too large to add. Try a smaller photo.");
   } finally {
     decoded.cleanup();
   }
@@ -319,15 +319,18 @@ function QuestionPageContent({
           const id = `${idPrefix}-answer-${question.key}`;
           const descriptionId = `${id}-description`;
           const errorId = `${id}-error`;
-          const describedBy = fieldError ? `${descriptionId} ${errorId}` : descriptionId;
+          const describedBy = [question.description ? descriptionId : "", fieldError ? errorId : ""]
+            .filter(Boolean)
+            .join(" ");
 
           return (
             <div className={`tds-bkp__question-field tds-bkp__question-field--${question.kind}`} key={question.key}>
               <div className="tds-bkp__field-heading">
                 <label htmlFor={id}>{question.label}</label>
-                {!question.required ? <span>optional</span> : null}
               </div>
-              <p id={descriptionId} className="tds-bkp__field-description">{question.description}</p>
+              {question.description ? (
+                <p id={descriptionId} className="tds-bkp__field-description">{question.description}</p>
+              ) : null}
               {question.kind === "short" ? (
                 <input
                   id={id}
@@ -341,7 +344,7 @@ function QuestionPageContent({
                   value={value}
                   placeholder={question.placeholder}
                   aria-invalid={Boolean(fieldError)}
-                  aria-describedby={describedBy}
+                  aria-describedby={describedBy || undefined}
                   onChange={(event) => onChange(question.key, event.currentTarget.value)}
                 />
               ) : (
@@ -356,7 +359,7 @@ function QuestionPageContent({
                   value={value}
                   placeholder={question.placeholder}
                   aria-invalid={Boolean(fieldError)}
-                  aria-describedby={describedBy}
+                  aria-describedby={describedBy || undefined}
                   onChange={(event) => onChange(question.key, event.currentTarget.value)}
                 />
               )}
@@ -846,7 +849,7 @@ export function GuestEntry() {
                   <span>Tape a photo here</span>
                 </div>
               )}
-              <p>{photo ? `${Math.ceil(photo.size / 1024)} KB · pinned on the left` : "optional Polaroid"}</p>
+              <p>{photo ? `${Math.ceil(photo.size / 1024)} KB · pinned on the left` : "A photo for this page"}</p>
             </div>
             <div className="tds-bkp__page-nav" data-no-flip>
               <button type="button" className="tds-bkp__mini-btn" onClick={() => prevFrom(5)}>
@@ -865,11 +868,8 @@ export function GuestEntry() {
               <span className="scrap-tape scrap-tape--tr" aria-hidden="true" />
               <h2 className="tds-bkp__h tds-bkp__h--sm">Add one photo together.</h2>
             </div>
-            <p className="tds-bkp__p">Pick any photo — it&apos;s compressed automatically under 2 MB to save space.</p>
-
             <label className="tds-bkp__label" htmlFor="desk-entry-photo">
               <span>Pick an image</span>
-              <span>optional</span>
             </label>
             <input
               ref={desktopFileInputRef}
@@ -886,7 +886,7 @@ export function GuestEntry() {
               </p>
             ) : null}
             {photoBusy ? (
-              <p className="tds-bkp__notice">Compressing photo to fit neatly in the book…</p>
+              <p className="tds-bkp__notice">Adding your photo…</p>
             ) : photo ? (
               <div className="tds-bkp__photo-actions">
                 <span>✓ Photo attached ({Math.ceil(photo.size / 1024)} KB)</span>
@@ -901,7 +901,7 @@ export function GuestEntry() {
             <div className="tds-bkp__actions">
               <span />
               <button type="button" className="tds-bkp__next-btn" onClick={() => nextFrom(5)} disabled={status === "submitting" || photoBusy}>
-                <span>{photoBusy ? "Compressing…" : "Continue →"}</span>
+                <span>{photoBusy ? "Please wait…" : "Continue →"}</span>
               </button>
             </div>
           </div>
@@ -910,8 +910,8 @@ export function GuestEntry() {
       back: (
         <LeftDoodleNote
           doodle="heart"
-          heading="Until the next hello."
-          hint="Leave a note for the day we find our way back to each other."
+          heading="A note for the future."
+          hint="Leave me a little time capsule to open a few years from now."
           paper="grid"
           cardRotate={-1.2}
           badge="save for later"
@@ -1095,10 +1095,8 @@ export function GuestEntry() {
           <div className="scrap-prompt-banner">
             <h2 className="mob-book__h">Add one photo together.</h2>
           </div>
-          <p className="mob-book__p">Optional. Pick any photo — compressed automatically under 2 MB.</p>
           <label className="tds-bkp__label" htmlFor="mob-entry-photo">
             <span>Pick an image</span>
-            <span>optional</span>
           </label>
           <input
             ref={mobileFileInputRef}
@@ -1115,7 +1113,7 @@ export function GuestEntry() {
             </p>
           ) : null}
           {photoBusy ? (
-            <p className="tds-bkp__notice">Compressing photo to fit neatly in the book…</p>
+            <p className="tds-bkp__notice">Adding your photo…</p>
           ) : photoPreview ? (
             <div className="mob-book__photo">
               <img src={photoPreview} alt="Preview of your selected photo" />
@@ -1132,7 +1130,7 @@ export function GuestEntry() {
               ← Back
             </button>
             <button type="button" className="tds-bkp__next-btn" onClick={() => nextFrom(5)} disabled={photoBusy}>
-              <span>{photoBusy ? "Compressing…" : "Review page →"}</span>
+              <span>{photoBusy ? "Please wait…" : "Continue →"}</span>
             </button>
           </div>
         </div>

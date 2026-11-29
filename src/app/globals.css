@@ -23,9 +23,9 @@
   --notice-ok-ink: #214a2c;
   --cover-bg: #201e1b;
   --cover-ink: #fbf7ee;
-  --display: "Fraunces", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-  --sans: "Plus Jakarta Sans", "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
   --book-font: var(--font-covered-by-your-grace), "Covered By Your Grace", "Bradley Hand", "Segoe Print", "Chalkboard SE", cursive, sans-serif;
+  --display: var(--book-font);
+  --sans: var(--book-font);
   --tds-display: var(--book-font);
   --tds-sans: var(--book-font);
   --dcf-bg: var(--paper);
@@ -83,7 +83,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--sans);
+  font-family: var(--book-font);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -100,6 +100,16 @@ button {
   font: inherit;
   color: inherit;
   -webkit-tap-highlight-color: transparent;
+}
+
+input,
+textarea,
+select,
+code,
+kbd,
+samp,
+pre {
+  font: inherit;
 }
 
 button:disabled {
@@ -778,6 +788,8 @@ button:disabled {
 .tds-bkp__page-nav {
   margin-top: auto;
   display: flex;
+  flex-shrink: 0;
+  width: 100%;
   align-items: center;
 }
 
@@ -787,6 +799,74 @@ button:disabled {
   flex-direction: column;
   gap: calc(11 * var(--u));
   min-height: 0;
+}
+
+.tds-bkp__question-page {
+  min-height: 0;
+  gap: calc(8 * var(--u));
+}
+
+.tds-bkp__question-fields {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  gap: calc(7 * var(--u));
+  overflow-y: auto;
+  padding-right: calc(4 * var(--u));
+  scrollbar-color: var(--ink-soft) transparent;
+  scrollbar-width: thin;
+}
+
+.tds-bkp__question-field {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: calc(3 * var(--u));
+  min-width: 0;
+}
+
+.tds-bkp__question-field--story {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.tds-bkp__field-heading {
+  display: flex;
+  align-items: baseline;
+  gap: calc(6 * var(--u));
+  font-size: calc(20 * var(--u));
+  font-weight: 700;
+  line-height: 1.12;
+}
+
+.tds-bkp__field-heading label {
+  min-width: 0;
+}
+
+.tds-bkp__field-description {
+  margin: 0;
+  color: var(--tds-bk-soft);
+  font-size: calc(16 * var(--u));
+  line-height: 1.18;
+}
+
+.tds-bkp__question-field .tds-bkp__input {
+  padding: calc(8 * var(--u)) calc(11 * var(--u));
+  font-size: calc(21 * var(--u));
+}
+
+.tds-bkp__question-field--story .tds-bkp__textarea {
+  min-height: calc(88 * var(--u));
+  padding: calc(8 * var(--u)) calc(11 * var(--u));
+  font-size: calc(21 * var(--u));
+  line-height: 1.2;
+}
+
+.tds-bkp__question-page .tds-bkp__actions {
+  flex: 0 0 auto;
+  width: 100%;
+  margin-top: auto;
 }
 
 .tds-bkp__label {
@@ -882,6 +962,8 @@ button:disabled {
 .tds-bkp__actions {
   margin-top: auto;
   display: flex;
+  flex-shrink: 0;
+  width: 100%;
   align-items: center;
   justify-content: space-between;
   gap: calc(10 * var(--u));
@@ -1205,6 +1287,19 @@ button:disabled {
   padding: 11px 14px;
   border-width: 2px;
   border-radius: 10px;
+}
+
+.mob-book__sheet .tds-bkp__question-fields {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.mob-book__sheet .tds-bkp__question-field--story {
+  flex: 0 0 auto;
+}
+
+.mob-book__sheet .tds-bkp__question-field--story .tds-bkp__textarea {
+  min-height: 120px;
 }
 
 .mob-book__sheet .tds-bkp__file {
