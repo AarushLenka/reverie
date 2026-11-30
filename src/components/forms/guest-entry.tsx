@@ -673,6 +673,12 @@ export function GuestEntry() {
     return `Spread ${s} of 7`;
   };
 
+  const formatMobileBookStatus = (s: number) => {
+    if (s === 0) return "Cover · Tap or drag";
+    if (s === TOTAL_SPREADS) return "Back cover";
+    return `Page ${s} of ${TOTAL_SPREADS - 1}`;
+  };
+
   const leaves: BookLeaf[] = [
     {
       front: (
@@ -1034,19 +1040,10 @@ export function GuestEntry() {
     },
   ];
 
-  const renderMobileSpiral = () => (
-    <div className="mob-book__spiral" aria-hidden="true">
-      {Array.from({ length: 9 }, (_, i) => (
-        <span key={i} className="mob-book__coil" />
-      ))}
-    </div>
-  );
-
-  const renderMobilePage = () => {
-    if (spread === 0) {
+  const renderMobilePage = (mobileSpread: number) => {
+    if (mobileSpread === 0) {
       return (
         <div className="mob-book__cover">
-          {renderMobileSpiral()}
           <span className="tds-bkp__cover-top">Aarush&apos;s slam book</span>
           <div className="tds-bkp__cover-title-box">
             <span className="scrap-tape scrap-tape--tl scrap-tape--orange" aria-hidden="true" />
@@ -1062,16 +1059,15 @@ export function GuestEntry() {
       );
     }
 
-    const pageIndex = questionPageForSpread(spread);
+    const pageIndex = questionPageForSpread(mobileSpread);
     if (pageIndex !== null) {
-      const tabIndex = spread === 6 ? 5 : spread - 1;
+      const tabIndex = mobileSpread === 6 ? 5 : mobileSpread - 1;
       return (
         <div className="mob-book__sheet">
-          {renderMobileSpiral()}
           <span className="scrap-tape scrap-tape--tr scrap-tape--orange" aria-hidden="true" />
           <span className="scrap-tape scrap-tape--br" aria-hidden="true" />
           <span className="mob-book__tab">{EDGE_TABS[tabIndex].label}</span>
-          {spread === 1 ? <p className="mob-book__welcome">{welcomeCopy}</p> : null}
+          {mobileSpread === 1 ? <p className="mob-book__welcome">{welcomeCopy}</p> : null}
           <QuestionPageContent
             pageIndex={pageIndex}
             entry={entry}
@@ -1079,17 +1075,16 @@ export function GuestEntry() {
             disabled={status === "submitting" || status === "success"}
             idPrefix="mob"
             onChange={updateEntry}
-            onNext={() => nextFrom(spread)}
-            onPrev={() => prevFrom(spread)}
+            onNext={() => nextFrom(mobileSpread)}
+            onPrev={() => prevFrom(mobileSpread)}
           />
         </div>
       );
     }
 
-    if (spread === 5) {
+    if (mobileSpread === 5) {
       return (
         <div className="mob-book__sheet">
-          {renderMobileSpiral()}
           <span className="scrap-tape scrap-tape--tr" aria-hidden="true" />
           <span className="mob-book__tab">{EDGE_TABS[4].label}</span>
           <div className="scrap-prompt-banner">
@@ -1137,10 +1132,9 @@ export function GuestEntry() {
       );
     }
 
-    if (spread === 7) {
+    if (mobileSpread === 7) {
       return (
         <div className="mob-book__sheet">
-          {renderMobileSpiral()}
           <span className="scrap-tape scrap-tape--tr scrap-tape--orange" aria-hidden="true" />
           <span className="mob-book__tab">{EDGE_TABS[5].label}</span>
           {status === "success" ? (
@@ -1184,7 +1178,6 @@ export function GuestEntry() {
 
     return (
       <div className="mob-book__cover">
-        {renderMobileSpiral()}
         <span className="tds-bkp__cover-top">Reverie</span>
         <div className="tds-bkp__cover-title-box">
           <h2 className="mob-book__cover-title">Until next time.</h2>
@@ -1196,6 +1189,16 @@ export function GuestEntry() {
       </div>
     );
   };
+
+  const mobileLeaves: BookLeaf[] = Array.from({ length: TOTAL_SPREADS }, (_, pageIndex) => ({
+    front: renderMobilePage(pageIndex),
+    back:
+      pageIndex === TOTAL_SPREADS - 1 ? (
+        renderMobilePage(TOTAL_SPREADS)
+      ) : (
+        <div className="mob-book__turnback" aria-hidden="true" />
+      ),
+  }));
 
   return (
     <div className="rev-page rev-sign-page">
@@ -1234,7 +1237,17 @@ export function GuestEntry() {
 
         <section className="rev-book-desk" aria-label="Interactive grunge slam book">
           {isMobile ? (
-            <div className="mob-book">{renderMobilePage()}</div>
+            <div className="mob-book">
+              <PageFlipBook
+                leaves={mobileLeaves}
+                label="Reverie mobile slam book"
+                spread={spread}
+                onSpreadChange={setSpread}
+                formatStatus={formatMobileBookStatus}
+                binding="spiral"
+                singlePage
+              />
+            </div>
           ) : (
             <PageFlipBook
               leaves={leaves}
