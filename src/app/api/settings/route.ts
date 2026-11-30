@@ -18,7 +18,20 @@ export async function GET() {
       submissions_open: available && settings?.submissionsOpen === true,
       welcome_text: available ? settings?.welcomeText : DEFAULT_WELCOME,
     }, { headers: { "Cache-Control": "no-store" } });
-  } catch {
+  } catch (error) {
+    const details = error && typeof error === "object" ? error as {
+      name?: unknown;
+      code?: unknown;
+      errorCode?: unknown;
+      cause?: { name?: unknown; code?: unknown };
+    } : {};
+    console.error("Settings lookup failed", {
+      name: typeof details.name === "string" ? details.name : "UnknownError",
+      code: typeof details.code === "string" ? details.code : undefined,
+      errorCode: typeof details.errorCode === "string" ? details.errorCode : undefined,
+      causeName: typeof details.cause?.name === "string" ? details.cause.name : undefined,
+      causeCode: typeof details.cause?.code === "string" ? details.cause.code : undefined,
+    });
     return NextResponse.json({ available: false, submissions_open: false, welcome_text: DEFAULT_WELCOME }, { headers: { "Cache-Control": "no-store" } });
   }
 }
