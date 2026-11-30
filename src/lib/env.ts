@@ -1,7 +1,12 @@
 import "server-only";
 
 export function hasDatabaseConfig() {
-  return Boolean(process.env.DATABASE_URL);
+  const ca = process.env.SUPABASE_DB_CA?.replace(/\\n/g, "\n");
+  return Boolean(
+    process.env.DATABASE_URL &&
+    ca?.includes("-----BEGIN CERTIFICATE-----") &&
+    ca.includes("-----END CERTIFICATE-----"),
+  );
 }
 
 export function hasAuthConfig() {

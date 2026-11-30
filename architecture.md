@@ -52,9 +52,9 @@ The public settings endpoint returns only `available`, `submissions_open`, and `
 
 ## Deployment and credentials
 
-- Vercel runs Node.js routes. `DATABASE_URL` is the restricted `reverie_app` transaction-pooler connection; the Prisma PostgreSQL adapter uses a one-connection pool per warm function.
+- Vercel runs Node.js routes. `DATABASE_URL` is the restricted `reverie_app` transaction-pooler connection; the Prisma PostgreSQL adapter uses a one-connection pool per warm function and verifies TLS with the Supabase root CA in `SUPABASE_DB_CA`. Keep `sslmode` out of `DATABASE_URL` so node-postgres does not replace the adapter's verified SSL settings.
 - `DIRECT_URL` is an administrator/session connection for local Prisma migrations. It is not required by the runtime and must not be put in Vercel.
-- Required runtime variables: `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `OWNER_USER_ID`, exact `APP_ORIGIN`, and `RATE_LIMIT_SECRET`. `CRON_SECRET` is required for the Vercel cleanup cron.
+- Required runtime variables: `DATABASE_URL`, `SUPABASE_DB_CA`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `OWNER_USER_ID`, exact `APP_ORIGIN`, and `RATE_LIMIT_SECRET`. `CRON_SECRET` is required for the Vercel cleanup cron.
 - Secrets live in `.env.local` during local setup and Vercel's environment settings in production. `.env.example` contains names and placeholders only.
 - Before migration deploy, run `scripts/prepare-supabase.sql` as the database administrator with a newly generated runtime-role password. Apply committed migrations using `DIRECT_URL`, create the owner in Supabase Auth, then bind that UUID to the singleton settings row.
 - Do not expose the custom schema through Supabase's Data API or grant runtime access to Supabase system schemas.

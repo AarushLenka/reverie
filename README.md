@@ -21,10 +21,11 @@ Copy `.env.example` to `.env.local` and fill in the Supabase values before conne
 
 1. Create a Supabase project and an owner user in Supabase Auth. Turn off public sign-ups; Reverie has no guest or owner registration route.
 2. Generate a password with `openssl rand -hex 32`, put it in `scripts/prepare-supabase.sql`, and run the SQL once as the database administrator. Keep that password for the restricted `reverie_app` runtime role.
-3. Copy the transaction pooler URL for `reverie_app` into `DATABASE_URL`. Use port `6543`, `pgbouncer=true`, and the `sslmode=require` option. The Prisma adapter keeps one client connection per warm Vercel function.
-4. Copy a direct or session-pooler administrator URL into `DIRECT_URL` locally. Run `npm run db:deploy` from the repository. Do not put `DIRECT_URL` in Vercel; it is used only for migrations.
-5. Copy the Supabase project URL, publishable key, and owner user's Auth UUID into `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `OWNER_USER_ID`.
-6. In Supabase SQL Editor, bind the same owner UUID to the singleton settings row:
+3. Download the PostgreSQL root certificate (`prod-ca-2021.crt`) from the project's Database Settings under SSL Configuration. Put its complete PEM contents in `SUPABASE_DB_CA`.
+4. Copy the transaction pooler URL for `reverie_app` into `DATABASE_URL`. Use port `6543` and `pgbouncer=true`; leave `sslmode` out because the Prisma adapter receives the certificate directly and verifies it. The adapter keeps one client connection per warm Vercel function.
+5. Copy a direct or session-pooler administrator URL into `DIRECT_URL` locally. Set `sslmode=verify-full` and `sslrootcert` to the downloaded certificate's absolute path, then run `npm run db:deploy`. Do not put `DIRECT_URL` in Vercel; it is used only for migrations.
+6. Copy the Supabase project URL, publishable key, and owner user's Auth UUID into `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `OWNER_USER_ID`.
+7. In Supabase SQL Editor, bind the same owner UUID to the singleton settings row:
 
    ```sql
    UPDATE reverie.settings
@@ -32,8 +33,8 @@ Copy `.env.example` to `.env.local` and fill in the Supabase values before conne
    WHERE singleton = 1;
    ```
 
-7. Add the production site's exact origin to `APP_ORIGIN`, such as `https://your-domain.example`. The owner can open submissions from `/owner` after signing in. New submissions remain paused until then.
-8. Set unique `RATE_LIMIT_SECRET` and `CRON_SECRET` values (each can use `openssl rand -hex 32`). Add every runtime variable except `DIRECT_URL` to the Vercel project's environment settings, then deploy.
+8. Add the production site's exact origin to `APP_ORIGIN`, such as `https://your-domain.example`. The owner can open submissions from `/owner` after signing in. New submissions remain paused until then.
+9. Set unique `RATE_LIMIT_SECRET` and `CRON_SECRET` values (each can use `openssl rand -hex 32`). Add every runtime variable except `DIRECT_URL` to the Vercel project's production environment settings, then deploy.
 
 The `reverie` Postgres schema is intentionally not needed by Supabase's Data API. Leave it out of Supabase's exposed schemas. The application connects directly to Postgres through `reverie_app`, which has table access only to this app schema. Keep the Supabase administrator password, `DIRECT_URL`, and all auth and signing values out of Git and browser code.
 

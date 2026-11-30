@@ -46,11 +46,11 @@ This plan records the shipped code and the external setup needed to activate it.
 - Keep all cloud operations closed when configuration is absent or owner identity is not bound.
 - Enable RLS on app tables with policies scoped to the restricted `reverie_app` role.
 
-**Cloud status (2026-11-27):** the Supabase project is provisioned. The restricted runtime role, initial schema/data migration, RLS policies, and Prisma migration records are applied. The `reverie` schema is private from anon/authenticated roles, the runtime role cannot create objects, and submissions remain paused. Owner UUID, production runtime variables, and the end-to-end flow are still pending.
+**Cloud status (2026-11-30):** the Supabase project is active; the restricted runtime role, migrations, and RLS policies are applied; the single owner Auth UUID is bound; production runtime variables are present in Vercel; and submissions remain paused. Production requests exposed a PostgreSQL TLS verification issue, so Vercel SSO stays enabled while verified TLS is configured and the settings route is brought online.
 
 ## Phase 5: launch preparation
 
-**Status: complete (code and runbook); database provisioned; Vercel activation pending owner setup**
+**Status: cloud activation in progress; code and runbook complete**
 
 - Add `.env.example`, Supabase setup SQL, migration instructions, Vercel cron cleanup, and a deployment runbook.
 - Document the data collected, where it is stored, owner backup, pause behavior, and deletion behavior.
@@ -65,7 +65,7 @@ This plan records the shipped code and the external setup needed to activate it.
 - Restyle the 3D `PageFlipBook` and mobile fallback in a grunge Doodle-Crew scrapbook aesthetic, using Google Fonts `Covered By Your Grace` as the site-wide default while keeping the `REVERIE` wordmark lettering.
 - Add full Light and Dark mode across all routes and polish mobile responsiveness.
 
-**Activation steps:** create or confirm the Supabase owner Auth account, bind its UUID to the singleton settings row, confirm public sign-ups are disabled, configure Vercel runtime variables and the production origin, then deploy and exercise one real submission and owner export/delete flow. The restricted runtime role, initial migration, and app-role RLS policies are already configured in Supabase.
+**Activation steps:** finish verified PostgreSQL TLS, confirm the production settings route sees the bound owner, disable Vercel deployment protection so friends can use the shareable form, and leave submissions paused until the owner opens them from `/owner`. The restricted runtime role, migrations, app-role RLS policies, owner Auth account, and Vercel runtime variables are already configured.
 
 ## Scope guardrails
 
