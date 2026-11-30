@@ -62,4 +62,4 @@ npm run db:status
 npm run db:deploy
 ```
 
-Production is deployed at the Vercel URL. Supabase connectivity and the public settings route are verified. Submissions start paused; the owner can sign in at `/owner` and open them when ready. No test suite has been added, and setup did not create a sample entry.
+Production is deployed at the Vercel URL. Supabase connectivity and the public settings route are verified, and submissions are open. The owner can sign in at `/owner` to review pages or pause the form. No test suite has been added, setup did not create a sample entry, and owner sign-in was not exercised.

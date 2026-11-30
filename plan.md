@@ -46,11 +46,11 @@ This plan records the shipped code and the external setup needed to activate it.
 - Keep all cloud operations closed when configuration is absent or owner identity is not bound.
 - Enable RLS on app tables with policies scoped to the restricted `reverie_app` role.
 
-**Cloud status (2026-11-30):** the Supabase project is active; the restricted runtime role, migrations, and RLS policies are applied; the single owner Auth UUID is bound; verified TLS is configured in Vercel; and `/api/settings` confirms the owner binding. The production site is public so friends can open it, while submissions remain paused until the owner enables them.
+**Cloud status (2026-11-30):** the Supabase project is active; the restricted runtime role, migrations, and RLS policies are applied; the single owner Auth UUID is bound; verified TLS is configured in Vercel; and `/api/settings` confirms the owner binding. The production site is public and submissions are open for friends.
 
 ## Phase 5: launch preparation
 
-**Status: deployed; owner sign-in and submission opening remain for the owner**
+**Status: deployed; owner sign-in remains for the owner**
 
 - Add `.env.example`, Supabase setup SQL, migration instructions, Vercel cron cleanup, and a deployment runbook.
 - Document the data collected, where it is stored, owner backup, pause behavior, and deletion behavior.
@@ -65,7 +65,7 @@ This plan records the shipped code and the external setup needed to activate it.
 - Restyle the 3D `PageFlipBook` and mobile fallback in a grunge Doodle-Crew scrapbook aesthetic, using Google Fonts `Covered By Your Grace` as the site-wide default while keeping the `REVERIE` wordmark lettering.
 - Add full Light and Dark mode across all routes and polish mobile responsiveness.
 
-**Activation steps:** the owner signs in at `/owner` and opens submissions when ready. Verified database connectivity and the public settings route are confirmed; no real entry or owner export was created during setup.
+**Activation steps:** the owner signs in at `/owner` to review submissions and pause the form when needed. Verified database connectivity and the public settings route are confirmed; no real entry or owner export was created during setup, and owner sign-in was not exercised.
 
 ## Scope guardrails
 
