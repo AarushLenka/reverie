@@ -46,11 +46,11 @@ This plan records the shipped code and the external setup needed to activate it.
 - Keep all cloud operations closed when configuration is absent or owner identity is not bound.
 - Enable RLS on app tables with policies scoped to the restricted `reverie_app` role.
 
-**Cloud status (2026-11-30):** the Supabase project is active; the restricted runtime role, migrations, and RLS policies are applied; the single owner Auth UUID is bound; production runtime variables are present in Vercel; and submissions remain paused. Production requests exposed a PostgreSQL TLS verification issue, so Vercel SSO stays enabled while verified TLS is configured and the settings route is brought online.
+**Cloud status (2026-11-30):** the Supabase project is active; the restricted runtime role, migrations, and RLS policies are applied; the single owner Auth UUID is bound; verified TLS is configured in Vercel; and `/api/settings` confirms the owner binding. The production site is public so friends can open it, while submissions remain paused until the owner enables them.
 
 ## Phase 5: launch preparation
 
-**Status: cloud activation in progress; code and runbook complete**
+**Status: deployed; owner sign-in and submission opening remain for the owner**
 
 - Add `.env.example`, Supabase setup SQL, migration instructions, Vercel cron cleanup, and a deployment runbook.
 - Document the data collected, where it is stored, owner backup, pause behavior, and deletion behavior.
@@ -65,7 +65,7 @@ This plan records the shipped code and the external setup needed to activate it.
 - Restyle the 3D `PageFlipBook` and mobile fallback in a grunge Doodle-Crew scrapbook aesthetic, using Google Fonts `Covered By Your Grace` as the site-wide default while keeping the `REVERIE` wordmark lettering.
 - Add full Light and Dark mode across all routes and polish mobile responsiveness.
 
-**Activation steps:** finish verified PostgreSQL TLS, confirm the production settings route sees the bound owner, disable Vercel deployment protection so friends can use the shareable form, and leave submissions paused until the owner opens them from `/owner`. The restricted runtime role, migrations, app-role RLS policies, owner Auth account, and Vercel runtime variables are already configured.
+**Activation steps:** the owner signs in at `/owner` and opens submissions when ready. Verified database connectivity and the public settings route are confirmed; no real entry or owner export was created during setup.
 
 ## Scope guardrails
 

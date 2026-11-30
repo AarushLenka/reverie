@@ -62,4 +62,4 @@ npm run db:status
 npm run db:deploy
 ```
 
-No test suite has been added. The cloud path still needs a real Supabase project and Vercel environment before it can accept or verify production submissions.
+Production is deployed at the Vercel URL. Supabase connectivity and the public settings route are verified. Submissions start paused; the owner can sign in at `/owner` and open them when ready. No test suite has been added, and setup did not create a sample entry.
