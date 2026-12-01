@@ -38,6 +38,16 @@ Copy `.env.example` to `.env.local` and fill in the Supabase values before conne
 
 The `reverie` Postgres schema is intentionally not needed by Supabase's Data API. Leave it out of Supabase's exposed schemas. The application connects directly to Postgres through `reverie_app`, which has table access only to this app schema. Keep the Supabase administrator password, `DIRECT_URL`, and all auth and signing values out of Git and browser code.
 
+To review submissions in a flat table, open the Supabase SQL Editor and run:
+
+```sql
+SELECT *
+FROM reverie.entry_responses
+ORDER BY created_at DESC;
+```
+
+Each row is one submission, with the submitter name and answer fields in separate columns. `entries.answers` remains the canonical versioned record; `entry_responses` is a private read-only view and must stay outside the Data API's exposed schemas.
+
 ## Prisma and Vercel
 
 `prisma/schema.prisma` and ordered migrations define the app's PostgreSQL data. `npm run db:deploy` applies committed migrations using `DIRECT_URL`. The Vercel build runs `prisma generate` but does not run migrations or write demo data. API routes that use Prisma or Sharp run on the Node.js runtime.

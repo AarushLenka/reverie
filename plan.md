@@ -45,6 +45,7 @@ This plan records the shipped code and the external setup needed to activate it.
 - Add owner listing/search/detail, private media, JSON export, pause/open controls, and delete.
 - Keep all cloud operations closed when configuration is absent or owner identity is not bound.
 - Enable RLS on app tables with policies scoped to the restricted `reverie_app` role.
+- Add the private `entry_responses` view for flat SQL inspection while preserving versioned JSON answers as the source of truth and keeping the schema out of the Data API.
 
 **Cloud status (2026-11-30):** the Supabase project is active; the restricted runtime role, migrations, and RLS policies are applied; the single owner Auth UUID is bound; verified TLS is configured in Vercel; and `/api/settings` confirms the owner binding. The production site is public and submissions are open for friends.
 

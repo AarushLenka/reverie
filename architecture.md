@@ -29,6 +29,7 @@ flowchart LR
 
 - `settings` is a single row. It stores the configured owner UUID, public welcome line, and whether new submissions are open. Submissions start paused.
 - `entries` stores the submitting name, versioned JSON answers, creation time, and a hash used for request idempotency. Every row also records the configured owner ID.
+- `entry_responses` is a private, read-only view over `entries` that presents answer keys as columns for manual database inspection. The versioned JSON in `entries.answers` remains the source of truth; the view includes keys from questionnaire versions 1, 2, and 3 and is not exposed through the Data API.
 - `entry_photos` stores at most one normalized WebP image per entry as `BYTEA`. A foreign key deletes the image when the entry is deleted.
 - `submission_attempts` holds a short-lived pending upload, a token hash, and an HMAC of the request IP for rate limiting. Submitted attempts clear the photo bytes and remain as content-free tombstones so retries cannot recreate an entry after owner deletion. Daily cleanup removes abandoned attempts after 24 hours and clears old IP digests.
 - `questionnaireVersion` is saved with every entry. Version 3 prompts and validation live in `src/lib/questions.ts`; the owner shelf uses the saved version to display the original version 1 or 2 wording for existing entries. Future prompt changes must keep old versions readable and preserve their stored answers.
