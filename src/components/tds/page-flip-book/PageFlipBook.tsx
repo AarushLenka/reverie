@@ -17,8 +17,6 @@ export type PageFlipBookProps = {
   formatStatus?: (spread: number, totalLeaves: number) => string;
   /** Optional spine binding style. */
   binding?: "spiral" | "none";
-  /** Show one page at a time while keeping the same leaf-turn interaction. */
-  singlePage?: boolean;
   className?: string;
 };
 
@@ -38,7 +36,6 @@ export function PageFlipBook({
   onSpreadChange,
   formatStatus,
   binding = "spiral",
-  singlePage = false,
   className = "",
 }: PageFlipBookProps) {
   const n = leaves.length;
@@ -84,11 +81,9 @@ export function PageFlipBook({
     // A shut book keeps its one visible page centred.
     const first = P[0] ?? 0;
     const last = P[n - 1] ?? 0;
-    const x = singlePage
-      ? -50 + 50 * last
-      : -25 * (1 - ease(clamp(first / 0.55))) + 25 * ease(clamp((last - 0.45) / 0.55));
+    const x = -25 * (1 - ease(clamp(first / 0.55))) + 25 * ease(clamp((last - 0.45) / 0.55));
     if (book.current) book.current.style.transform = `translateX(${x.toFixed(2)}%) rotateX(6deg)`;
-  }, [n, singlePage]);
+  }, [n]);
 
   const tick = useCallback(
     (now: number) => {
@@ -151,22 +146,6 @@ export function PageFlipBook({
   }, [n, paint]);
 
   useEffect(() => {
-    if (!singlePage || !stage.current || typeof ResizeObserver === "undefined") return;
-    const activeFace = spread < n ? frontFaceEls.current[spread] : backFaceEls.current[n - 1];
-    const content = activeFace?.firstElementChild;
-    if (!(content instanceof HTMLElement)) return;
-
-    const fitStage = () => {
-      const height = Math.max(520, content.scrollHeight);
-      stage.current?.style.setProperty("height", `${Math.ceil(height)}px`);
-    };
-    const observer = new ResizeObserver(fitStage);
-    observer.observe(content);
-    fitStage();
-    return () => observer.disconnect();
-  }, [n, singlePage, spread]);
-
-  useEffect(() => {
     if (wanted !== undefined && wanted !== at.current) goTo(wanted);
   }, [wanted, goTo]);
 
@@ -175,7 +154,7 @@ export function PageFlipBook({
     if ((e.target as HTMLElement).closest("a, button, input, textarea, select, label, [data-no-flip]")) return;
     const r = book.current!.getBoundingClientRect();
     const cur = at.current;
-    let side: 1 | -1 = e.clientX > r.left + r.width * (singlePage ? 0.75 : 0.5) ? 1 : -1;
+    let side: 1 | -1 = e.clientX > r.left + r.width / 2 ? 1 : -1;
     if (cur === 0) side = 1;
     else if (cur === n) side = -1;
     drag.current = { id: e.pointerId, x0: e.clientX, side, leaf: side === 1 ? cur : cur - 1, half: r.width / 2, moved: false };
@@ -234,7 +213,7 @@ export function PageFlipBook({
 
   return (
     <div
-      className={`tds-bk${binding === "spiral" ? " tds-bk--spiral" : ""}${singlePage ? " tds-bk--single-page" : ""}${className ? ` ${className}` : ""}`}
+      className={`tds-bk${binding === "spiral" ? " tds-bk--spiral" : ""}${className ? ` ${className}` : ""}`}
       role="group"
       aria-roledescription="book"
       aria-label={label}
@@ -242,11 +221,7 @@ export function PageFlipBook({
       onKeyDown={key}
     >
       <div ref={stage} className="tds-bk__stage" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}>
-        <div
-          ref={book}
-          className="tds-bk__book"
-          style={{ transform: `translateX(${singlePage ? "-50%" : "-25%"}) rotateX(6deg)` }}
-        >
+        <div ref={book} className="tds-bk__book" style={{ transform: "translateX(-25%) rotateX(6deg)" }}>
           <div className="tds-bk__shadow" aria-hidden="true" />
           {leaves.map((leaf, i) => (
             <div

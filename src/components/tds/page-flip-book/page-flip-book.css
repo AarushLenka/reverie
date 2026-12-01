@@ -358,42 +358,6 @@
   box-shadow: none;
 }
 
-.tds-bk--single-page {
-  --u: 0.75px;
-  width: 100%;
-  max-width: 440px;
-  padding: 0;
-}
-
-.tds-bk--single-page .tds-bk__stage {
-  aspect-ratio: auto;
-  min-height: 520px;
-  overflow: clip;
-}
-
-.tds-bk--single-page .tds-bk__book {
-  right: auto;
-  width: 200%;
-}
-
-.tds-bk--single-page .tds-bk__spiral {
-  left: calc(50% + 15px);
-}
-
-.tds-bk--single-page .tds-bk__shadow {
-  left: 50%;
-  right: auto;
-  width: 50%;
-  transform: translateX(-50%) translateZ(-4px);
-}
-
-.tds-bk--single-page .tds-bk__face > .mob-book__cover,
-.tds-bk--single-page .tds-bk__face > .mob-book__sheet,
-.tds-bk--single-page .tds-bk__face > .mob-book__turnback {
-  box-sizing: border-box;
-  min-height: 520px;
-}
-
 /* ---- Scrapbook Page Content Wrapper ---- */
 .tds-bkp {
   position: relative;
