@@ -8,7 +8,7 @@ function readInitialTheme(): Theme {
   if (typeof document === "undefined") return "light";
   const current = document.documentElement.dataset.theme;
   if (current === "dark" || current === "light") return current;
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return "light";
 }
 
 export function ThemeToggle({ className = "" }: { className?: string }) {

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   icons: { icon: [{ url: "/Vector.svg", type: "image/svg+xml" }] },
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("reverie-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("reverie-theme");if(t!=="dark"&&t!=="light"){t="light";}document.documentElement.dataset.theme=t;}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (

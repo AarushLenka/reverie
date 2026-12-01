@@ -64,7 +64,7 @@ This plan records the shipped code and the external setup needed to activate it.
 - Replace the landing page with a non-scrollable, navbar-free Doodle Crew hero (`Aarush's slam book`) holding the `Sign the slam book`, `Owner shelf`, and theme toggle actions.
 - Keep the book hidden on `/` so the slam book only appears when opening `/sign`.
 - Restyle the 3D `PageFlipBook` and mobile fallback in a grunge Doodle-Crew scrapbook aesthetic, using Google Fonts `Covered By Your Grace` as the site-wide default while keeping the `REVERIE` wordmark lettering.
-- Add full Light and Dark mode across all routes and polish mobile responsiveness.
+- Add full Light and Dark mode across all routes, default new visitors to Light, preserve an explicit saved preference, and polish mobile responsiveness.
 
 **Activation steps:** the owner signs in at `/owner` to review submissions and pause the form when needed. Verified database connectivity and the public settings route are confirmed; no real entry or owner export was created during setup, and owner sign-in was not exercised.
 
